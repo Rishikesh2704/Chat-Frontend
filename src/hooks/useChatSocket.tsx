@@ -69,6 +69,7 @@ export default function useChatSocket(setIsTyping: any) {
 
     socket.emit("connected");
 
+
     const handleIsTyping = (user: any) => {
       if (user.typerId === currentUser._id) return;
       setIsTyping({ id: user.typerId, isTyping: user.isTyping });
@@ -100,6 +101,7 @@ export default function useChatSocket(setIsTyping: any) {
     };
 
     const onlineUsersHandler = (UsersList: any) => {
+      console.log("Online users:", UsersList)
       dispatch(setOnlineUsers(UsersList));
     };
 
