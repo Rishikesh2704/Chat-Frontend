@@ -33,18 +33,14 @@ export default function useChatSocket(setIsTyping: any) {
     from: any;
     roomId: any;
     user: any;
-    callId: any;
+    callId:any,
     closeToast: () => void;
   }) => (
     <div className="call_btns">
       <button
         className="btn answerCall"
         onClick={() => {
-          socket.emit("join_callRoom", {
-            roomId,
-            username: user.username,
-            callId,
-          });
+          socket.emit("join_callRoom", { roomId, username: user.username, callId });
           closeToast();
           dispatch(setVideoCallModal(true));
         }}
@@ -68,32 +64,14 @@ export default function useChatSocket(setIsTyping: any) {
     </div>
   );
 
+
+  
+
   useEffect(() => {
     if (!socket || !currentUser) return;
 
     socket.emit("connected");
 
-    const onlineUsersHandler = (UsersList: any) => {
-      console.log("Online users:", UsersList);
-      dispatch(setOnlineUsers(UsersList));
-    };
-    const afterDisconnectedUsers = (onlineUsers: any) => {
-      dispatch(setOnlineUsers(onlineUsers));
-    };
-
-    socket.on("Online_Users", onlineUsersHandler);
-
-    socket.on("AfterDisconnection_Online_Users", afterDisconnectedUsers);
-
-    return () => {
-      socket.off("Online_Users", onlineUsersHandler);
-      socket.off("AfterDisconnection_Online_Users", afterDisconnectedUsers);
-
-    };
-  }, [socket]);
-
-  useEffect(() => {
-    if (!socket || !currentUser) return;
 
     const handleIsTyping = (user: any) => {
       if (user.typerId === currentUser._id) return;
@@ -123,6 +101,11 @@ export default function useChatSocket(setIsTyping: any) {
       if (message.senderId !== currentUser?._id) {
         dispatch(addNewMessage(message));
       }
+    };
+
+    const onlineUsersHandler = (UsersList: any) => {
+      console.log("Online users:", UsersList)
+      dispatch(setOnlineUsers(UsersList));
     };
 
     const privateMessageHandler = async (
@@ -181,8 +164,14 @@ export default function useChatSocket(setIsTyping: any) {
       );
     };
 
+    const afterDisconnectedUsers = (onlineUsers: any) => {
+      dispatch(setOnlineUsers(onlineUsers));
+    };
+
+    socket.on("Online_Users", onlineUsersHandler);
     socket.on("groupMessage", groupMessageHandler);
     socket.on("privateMessage", privateMessageHandler);
+    socket.on("AfterDisconnection_Online_Users", afterDisconnectedUsers);
 
     socket.on("Typing", handleIsTyping);
     socket.on("Seen_Message", handleSeenMessage);
@@ -194,7 +183,9 @@ export default function useChatSocket(setIsTyping: any) {
 
     return () => {
       socket.off("groupMessage", groupMessageHandler);
+      socket.off("Online_Users", onlineUsersHandler);
       socket.off("privateMessage", privateMessageHandler);
+      socket.off("AfterDisconnection_Online_Users", afterDisconnectedUsers);
 
       socket.off("Typing", handleIsTyping);
       socket.off("Seen_Message", handleSeenMessage);
@@ -203,7 +194,7 @@ export default function useChatSocket(setIsTyping: any) {
       socket.off("Reaction_For_GroupMessage", handleGroupMessageReaction);
       socket.off("Deleted_Reaction", handleDeleteReaction);
       socket.off("Deleted_GroupMessage_Reaction", handleDeleteGroupReaction);
-      console.log("Diconnectng socket");
+      console.log("Diconnectng socket")
     };
   }, [socket, selectedUser?._id]);
 
@@ -215,7 +206,7 @@ export default function useChatSocket(setIsTyping: any) {
     const handleVideoCallRequest = (data: any) => {
       const { from, roomId, user, callId } = data;
       dispatch(setCallId(callId));
-      console.log("CallId ", callId);
+      console.log("CallId ", callId)
       toast(`Call from ${user.username}`, {
         position: "top-center",
         autoClose: false,
