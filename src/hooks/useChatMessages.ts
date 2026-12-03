@@ -96,7 +96,30 @@ export default function useChatMessages(
           selectedUserId: selectedUser._id,
           skipMessages: skipMessages.current,
         }).unwrap();
-        dispatch(prependMessages(data));
+         if (!isGroup(selectedUser) && selectedUser.publicKey) {
+        let sharedSecret = await deriveSharedKey(
+            selectedUser.publicKey.publicKey,
+          );
+          if (!sharedSecret) return;
+          let decryptedMessages = data.map(
+            async (encryptedMessage: AllMessageType) => {
+              const decryptedMessage = await decryptMessage(
+                encryptedMessage.messageContent,
+                sharedSecret,
+                encryptedMessage.iv,
+              );
+              const decryptedMessageObject = {
+                ...encryptedMessage,
+                messageContent: decryptedMessage,
+              };
+              return decryptedMessageObject;
+            },
+          );
+          let messages = await Promise.all(decryptedMessages);
+        dispatch(prependMessages(messages));
+         return;
+        }
+        dispatch(setAllMessages(data));
       } catch (error) {
         console.log(error);
       } finally {

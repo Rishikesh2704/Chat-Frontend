@@ -61,7 +61,7 @@ export default function usePeerToPeer(roomId: any) {
     navigator.mediaDevices
       .getUserMedia({
         video:true,
-        audio: true,
+        audio:true,
       })
       .then((stream) => {
         cleanUp();
@@ -136,7 +136,7 @@ export default function usePeerToPeer(roomId: any) {
       socket.off("end_videoCall", handleEndCall);
       cleanUp();
     };
-  }, [currentUser, videoCallModal.isAudio, videoCallModal.isVideo]);
+  }, [currentUser]);
 
   return { remoteVideoRef, remoteAudioRef, localVideoRef, cleanUp };
 }
