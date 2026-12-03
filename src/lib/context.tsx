@@ -31,10 +31,11 @@ export const User = ({ children }: { children: React.ReactNode }) => {
     setSocket(newSocket);
 
     return () => {
+      console.log("Disconnection socket")
       newSocket.disconnect();
       setSocket(null);
     };
-  }, [user]);
+  }, [user?._id]);
 
   const value = {
     socket,

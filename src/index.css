@@ -1,4 +1,3 @@
-
 @font-face {
   font-family: Beverage;
   src: url(./assets/LT\ Beverage.otf) format("woff2");
@@ -6,21 +5,8 @@
 }
 
 @font-face {
-  font-family: Inter;
-  src: url(./assets/Inter-Regular.otf) format("woff2");
-  font-display: swap;
-}
-
-@font-face {
   font-family: SF-Pro;
   src: url(./assets/SF-Pro.OTF) format("woff2");
-  font-display: swap;
-}
-
-@font-face {
-  font-family: SF-Bold;
-  src: url(../src/assets/SFPRODISPLAYREGULAR.OTF) format("woff2");
-  font-display: swap;
 }
 
 * {
@@ -34,9 +20,9 @@
 
 body {
   color: black;
-  font-family: SF-Pro;
   overflow: clip;
   background-color: #e6e4e4;
+  font-family: SF-Pro;
 }
 
 main {
@@ -45,7 +31,7 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content:center;
+  justify-content: center;
   padding: 0.2rem 0rem;
   padding: 0rem;
   gap: 0.5rem;
@@ -59,7 +45,6 @@ main {
   color: transparent;
   background-clip: text;
 }
-
 
 .visually-hidden {
   position: absolute !important;
@@ -101,36 +86,35 @@ main {
   }
 }
 
-.call_btns{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:0.8rem;
-  margin-left:15%;
+.call_btns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  margin-left: 15%;
 }
 
-.btn{
-  border:none;
-  width:2.3rem;
+.btn {
+  border: none;
+  width: 2.3rem;
   aspect-ratio: 1/1;
-  border-radius:50%;
-  cursor:pointer;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
-.answerCall{
+.answerCall {
   background-color: rgb(60, 255, 60);
-  border:1px solid rgb(11, 229, 11);
+  border: 1px solid rgb(11, 229, 11);
 }
 
-.cancelCall{
+.cancelCall {
   background-color: rgb(255, 28, 28);
-  border:1px solid rgb(229, 9, 9);
-
+  border: 1px solid rgb(229, 9, 9);
 }
 
-@media only screen and (max-width:500px){
-  main{
-    gap:0;
+@media only screen and (max-width: 500px) {
+  main {
+    gap: 0;
     justify-content: normal;
     align-items: normal;
   }
