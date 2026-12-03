@@ -70,7 +70,7 @@ export default function useChatSocket(setIsTyping: any) {
   useEffect(() => {
     if (!socket || !currentUser) return;
 
-    socket.emit("connected");
+    // socket.emit("connected");
 
 
     const handleIsTyping = (user: any) => {
