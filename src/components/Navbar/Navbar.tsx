@@ -34,12 +34,12 @@ export default function Navbar() {
   const handleLogOut = async () => {
     try {
        await logout().unwrap();
+       dispatch(removeCurrentUser());
+       socket && socket.disconnect();
+       navigate("/authentication/login");
     } catch (error) {
       console.log("Failed to logout: ", error);
     }
-    dispatch(removeCurrentUser());
-    socket && socket.disconnect();
-    navigate("/authentication/login");
   };
   return (
     <nav>

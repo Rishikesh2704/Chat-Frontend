@@ -1,6 +1,6 @@
 import "./Friends.css";
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { setAllMessages, setSelectedUser } from "../../../redux/Chat/ChatSlice";
 
@@ -21,7 +21,7 @@ async function getUserPublicKey(userId: string) {
   }
 }
 
-export default function Friends({error, isLoading}:{error:boolean, isLoading:any}) {
+export default memo(function Friends({error, isLoading}:{error:boolean, isLoading:any}) {
   const { users, selectedUser, onlineUsers } = useAppSelector(
     (state) => state.chat,
   );
@@ -141,4 +141,4 @@ export default function Friends({error, isLoading}:{error:boolean, isLoading:any
       })}
     </div>
   );
-}
+})

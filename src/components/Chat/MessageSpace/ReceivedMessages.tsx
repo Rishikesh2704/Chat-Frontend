@@ -151,7 +151,9 @@ export default memo( function ReceivedMessages(props: propsType) {
                 </div>
               )}
           </div>
+          
         </div>
+
         <div className="Message_details">
           {Array.isArray(messages.seen) && (
             <div className="Seen_GroupMembers">

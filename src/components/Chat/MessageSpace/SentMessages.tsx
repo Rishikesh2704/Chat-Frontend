@@ -133,7 +133,15 @@ export default memo (function SentMessages(props: propsType) {
             >
               Delete
             </button>
+            <button
+              className="option_buttton"
+              aria-label="copy message"
+              // onClick={() => handleDeleteMessage(messages)}
+            >
+              Copy
+            </button>
           </div>
+         
         </div>
       </div>
     </>
