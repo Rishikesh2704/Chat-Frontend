@@ -191,7 +191,7 @@ export default function useChatSocket(setIsTyping: any) {
       socket.off("Reaction_For_GroupMessage", handleGroupMessageReaction);
       socket.off("Deleted_Reaction", handleDeleteReaction);
       socket.off("Deleted_GroupMessage_Reaction", handleDeleteGroupReaction);
-      socket.disconnect()
+      console.log("Diconnectng socket")
     };
   }, [socket, currentUser?._id, selectedUser?._id]);
 
