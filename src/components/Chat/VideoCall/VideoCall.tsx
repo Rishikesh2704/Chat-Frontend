@@ -4,11 +4,11 @@ import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { setVideoCallModal } from "../../../redux/Modal/ModalSlice";
 import "./VideoCall.css";
 import {
-  faMicrophone,
-  faMicrophoneSlash,
+  // faMicrophone,
+  // faMicrophoneSlash,
   faPhoneSlash,
-  faVideo,
-  faVideoSlash,
+  // faVideo,
+  // faVideoSlash,
 } from "@fortawesome/free-solid-svg-icons";
 import { useUser } from "../../../lib/context";
 import userProfile from "../../../assets/user.png";
@@ -37,22 +37,22 @@ export default function VideoCallModal() {
     }
   };
 
-  const handleMic = () =>{
-    const call = {
-      view:true,
-      isAudio:!videoCallModal.isAudio,
-      isVideo:videoCallModal.isVideo
-    }
-    dispatch(setVideoCallModal(call))
-  }
-  const handleVideo = () =>{
-    const call = {
-      view:true,
-      isAudio:true,
-      isVideo:!videoCallModal.isVideo
-    }
-    dispatch(setVideoCallModal(call))
-  }
+  // const handleMic = () =>{
+  //   const call = {
+  //     view:true,
+  //     isAudio:!videoCallModal.isAudio,
+  //     isVideo:videoCallModal.isVideo
+  //   }
+  //   dispatch(setVideoCallModal(call))
+  // }
+  // const handleVideo = () =>{
+  //   const call = {
+  //     view:true,
+  //     isAudio:true,
+  //     isVideo:!videoCallModal.isVideo
+  //   }
+  //   dispatch(setVideoCallModal(call))
+  // }
 
   return (
     <div className="VideoCallModal_Background" onClick={handleCloseModal}>
@@ -90,15 +90,15 @@ export default function VideoCallModal() {
           <div className="Video_Options">
             {/* <span className="VideoCall_User">Other</span>
             <span className="VideoCall_User">You</span> */}
-            <button className="Btn mic" onClick={handleMic}>
+            {/* <button className="Btn mic" onClick={handleMic}>
               <FontAwesomeIcon icon={!videoCallModal.isAudio ? faMicrophone : faMicrophoneSlash} />
-            </button>
+            </button> */}
             <button className="Btn end" onClick={handleEndCall}>
               <FontAwesomeIcon icon={faPhoneSlash} />
             </button>
-            <button className="Btn videoCall" onClick={handleVideo}>
+            {/* <button className="Btn videoCall" onClick={handleVideo}>
               <FontAwesomeIcon icon={!videoCallModal.isVideo ? faVideo : faVideoSlash} />
-            </button>
+            </button> */}
           </div>
         </div>
       </div>

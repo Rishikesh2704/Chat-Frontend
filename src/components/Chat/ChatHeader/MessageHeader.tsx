@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import {
   faArrowLeft,
   faEllipsis,
-  faPhone,
+  // faPhone,
   faVideo,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -100,39 +100,39 @@ export default function MessageHeader() {
     dispatch(setVideoCallModal(true));
   };
 
-  const handleAudioCall = async () => {
-    try {
-      const {
-        data: { callId },
-      } = await makeCall({
-        receiverId: selectedUser._id,
-        conversationId: selectedUser.conversationId || null,
-        callType: "audio",
-      });
-      const user = {
-        _id: currentUser._id,
-        username: currentUser.username,
-        profile: currentUser.profile,
-      };
-      const recipientSocketId = onlineUsers[selectedUser._id];
-      dispatch(setCallId(callId));
-      socket.emit("Call_Request", {
-        to: recipientSocketId,
-        roomId: 1,
-        user,
-        callId,
-        callType: "audio",
-      });
-    } catch (error) {
-      console.log("audio Call error", error);
-    }
-    const call = {
-      view: true,
-      isAudio: true,
-      isVideo: false,
-    };
-    dispatch(setVideoCallModal(call));
-  };
+  // const handleAudioCall = async () => {
+  //   try {
+  //     const {
+  //       data: { callId },
+  //     } = await makeCall({
+  //       receiverId: selectedUser._id,
+  //       conversationId: selectedUser.conversationId || null,
+  //       callType: "audio",
+  //     });
+  //     const user = {
+  //       _id: currentUser._id,
+  //       username: currentUser.username,
+  //       profile: currentUser.profile,
+  //     };
+  //     const recipientSocketId = onlineUsers[selectedUser._id];
+  //     dispatch(setCallId(callId));
+  //     socket.emit("Call_Request", {
+  //       to: recipientSocketId,
+  //       roomId: 1,
+  //       user,
+  //       callId,
+  //       callType: "audio",
+  //     });
+  //   } catch (error) {
+  //     console.log("audio Call error", error);
+  //   }
+  //   const call = {
+  //     view: true,
+  //     isAudio: true,
+  //     isVideo: false,
+  //   };
+  //   dispatch(setVideoCallModal(call));
+  // };
 
   return (
     <div className="Chat_header">
@@ -157,9 +157,9 @@ export default function MessageHeader() {
       </div>
       <div className="Features">
         <div className="Call_Options">
-          <button className="voiceCall_btn" onClick={handleAudioCall}>
+          {/* <button className="voiceCall_btn" onClick={handleAudioCall}>
             <FontAwesomeIcon icon={faPhone} />
-          </button>
+          </button> */}
           <button className="videoCall_btn" onClick={handleVideoModal}>
             <FontAwesomeIcon icon={faVideo} />
           </button>

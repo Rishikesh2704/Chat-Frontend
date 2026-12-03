@@ -7,7 +7,6 @@ import { toast } from "react-toastify";
 const ICE_CONFIG = {
   iceServers: [
     { urls: "stun:stun.l.google.com:19302" },
-    // In production, add TURN servers here for NAT traversal fallback
   ],
 };
 
@@ -19,7 +18,7 @@ export default function usePeerToPeer(roomId: any) {
   const remoteVideoRef = useRef<any>(null);
   const remoteAudioRef = useRef<any>(null);
   const localStreamRef = useRef<any>(null);
-  const peersRef = useRef<RTCPeerConnection | null>(null); // Tracks multiple peer connections
+  const peersRef = useRef<RTCPeerConnection | null>(null); 
   const dispatch = useAppDispatch();
 
   const createPeerConnection = (peerId: any) => {
@@ -61,8 +60,8 @@ export default function usePeerToPeer(roomId: any) {
 
     navigator.mediaDevices
       .getUserMedia({
-        video: videoCallModal.isVideo,
-        audio: videoCallModal.isAudio,
+        video:true,
+        audio: true,
       })
       .then((stream) => {
         cleanUp();
