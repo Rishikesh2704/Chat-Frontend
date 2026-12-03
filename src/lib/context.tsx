@@ -29,7 +29,7 @@ export const User = ({ children }: { children: React.ReactNode }) => {
       query: { userId: user?._id, username: user?.username },
     });
     setSocket(newSocket);
-
+    newSocket.emit('connected')
     return () => {
       console.log("Disconnection socket")
       newSocket.disconnect();
