@@ -70,7 +70,7 @@ export default function useChatSocket(setIsTyping: any) {
   useEffect(() => {
     if (!socket || !currentUser) return;
 
-    // socket.emit("connected");
+    socket.emit("connected");
 
 
     const handleIsTyping = (user: any) => {
@@ -196,7 +196,7 @@ export default function useChatSocket(setIsTyping: any) {
       socket.off("Deleted_GroupMessage_Reaction", handleDeleteGroupReaction);
       console.log("Diconnectng socket")
     };
-  }, [socket, selectedUser?._id]);
+  }, [socket, currentUser?._id, selectedUser?._id]);
 
   useEffect(() => {
     if (!socket) {
