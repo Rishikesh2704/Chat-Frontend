@@ -41,7 +41,7 @@ export default function VideoCallModal() {
     const call = {
       view:true,
       isAudio:!videoCallModal.isAudio,
-      isVideo:true
+      isVideo:videoCallModal.isVideo
     }
     dispatch(setVideoCallModal(call))
   }

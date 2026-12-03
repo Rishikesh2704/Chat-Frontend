@@ -3,7 +3,7 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content:space-between;
+  justify-content: space-between;
   position: relative;
 }
 
@@ -45,26 +45,27 @@
   justify-content: center;
 }
 
-.Features{
+.Features {
   width: fit-content;
   display: flex;
-  align-items:center;
+  align-items: center;
   justify-content: center;
-  gap:1.5rem;
-  margin-right:0.7rem;
+  gap: 1.5rem;
+  margin-right: 0.7rem;
 }
 
-.Call_Options{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:1.2rem;
+.Call_Options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
 }
 
-.voiceCall_btn, .videoCall_btn{
-  background:none;
-  border:none;
-  font-size:1.01rem;
+.voiceCall_btn,
+.videoCall_btn {
+  background: none;
+  border: none;
+  font-size: 1.01rem;
   cursor: pointer;
 }
 
@@ -133,6 +134,7 @@
 @media only screen and (max-width: 500px) {
   .profile {
     margin-left: 0rem;
+    position: relative;
   }
 
   .Private_Options {
@@ -140,11 +142,23 @@
   }
 
   .profile img {
-    height: 2.7rem;
-    width: 2.7rem;
+    height: 2rem;
+    width: 2rem;
   }
   .profile h1 {
     font-size: 1.7vmax;
+  }
+
+  .profile_online {
+    height: 0.5rem;
+    width: 0.5rem;
+    background-color: rgb(2, 189, 2);
+    position: absolute;
+    bottom: 0;
+    left:50%;
+    z-index: 1;
+    border-radius: 50%;
+    border: 1px solid rgb(240, 239, 239);
   }
   .options_button {
     font-size: 1rem;
@@ -160,5 +174,9 @@
   .options {
     width: 23%;
     bottom: 5%;
+  }
+
+  .chat_messages {
+    height: 82.5%;
   }
 }

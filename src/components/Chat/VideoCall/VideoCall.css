@@ -101,7 +101,7 @@
   }
 }
 
-@media only screen and (max-width: 350px) {
+@media only screen and (max-width: 450px) {
   .VideoCallModal_Background {
     top: 0;
   }

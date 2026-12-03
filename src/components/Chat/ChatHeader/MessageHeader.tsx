@@ -33,6 +33,7 @@ export default function MessageHeader() {
 
   const [showOptions, setShowOptions] = useState(false);
   let optionsRef = useRef<any>(null);
+  const onlineUsersIds = Object.keys(onlineUsers);
 
   if (!selectedUser || !currentUser) {
     console.log("No selected or current User");
@@ -89,9 +90,11 @@ export default function MessageHeader() {
         to: recipientSocketId,
         roomId: 1,
         user,
+        callId,
+        callType: "video",
       });
     } catch (error) {
-         console.log("audio Call error", error);
+      console.log("audio Call error", error);
     }
 
     dispatch(setVideoCallModal(true));
@@ -118,6 +121,7 @@ export default function MessageHeader() {
         roomId: 1,
         user,
         callId,
+        callType: "audio",
       });
     } catch (error) {
       console.log("audio Call error", error);
@@ -147,6 +151,9 @@ export default function MessageHeader() {
             ? selectedUser.groupName
             : selectedUser.username}
         </h1>
+        <div
+          className={`${onlineUsersIds.includes(selectedUser?._id) ? "profile_online" : ""}`}
+        ></div>
       </div>
       <div className="Features">
         <div className="Call_Options">

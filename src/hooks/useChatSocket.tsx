@@ -28,21 +28,36 @@ export default function useChatSocket(setIsTyping: any) {
     roomId,
     user,
     callId,
+    callType,
     closeToast,
   }: {
     from: any;
     roomId: any;
     user: any;
-    callId:any,
+    callId: any;
+    callType: "video" | "audio";
     closeToast: () => void;
   }) => (
     <div className="call_btns">
       <button
         className="btn answerCall"
         onClick={() => {
-          socket.emit("join_callRoom", { roomId, username: user.username, callId });
+          socket.emit("join_callRoom", {
+            roomId,
+            username: user.username,
+            callId,
+          });
           closeToast();
-          dispatch(setVideoCallModal(true));
+          if (callType === "video") {
+            dispatch(setVideoCallModal(true));
+          } else {
+            const call:any = {
+              view: true,
+              isAudio: true,
+              isVideo: false,
+            };
+            dispatch(setVideoCallModal(call));
+          }
         }}
       >
         <FontAwesomeIcon icon={faPhone} />
@@ -64,14 +79,10 @@ export default function useChatSocket(setIsTyping: any) {
     </div>
   );
 
-
-  
-
   useEffect(() => {
     if (!socket || !currentUser) return;
 
     socket.emit("connected");
-
 
     const handleIsTyping = (user: any) => {
       if (user.typerId === currentUser._id) return;
@@ -104,7 +115,7 @@ export default function useChatSocket(setIsTyping: any) {
     };
 
     const onlineUsersHandler = (UsersList: any) => {
-      console.log("Online users:", UsersList)
+      console.log("Online users:", UsersList);
       dispatch(setOnlineUsers(UsersList));
     };
 
@@ -194,7 +205,7 @@ export default function useChatSocket(setIsTyping: any) {
       socket.off("Reaction_For_GroupMessage", handleGroupMessageReaction);
       socket.off("Deleted_Reaction", handleDeleteReaction);
       socket.off("Deleted_GroupMessage_Reaction", handleDeleteGroupReaction);
-      console.log("Diconnectng socket")
+      console.log("Diconnectng socket");
     };
   }, [socket, currentUser?._id, selectedUser?._id]);
 
@@ -204,9 +215,9 @@ export default function useChatSocket(setIsTyping: any) {
       return;
     }
     const handleVideoCallRequest = (data: any) => {
-      const { from, roomId, user, callId } = data;
+      const { from, roomId, user, callId, callType } = data;
       dispatch(setCallId(callId));
-      console.log("CallId ", callId)
+      console.log("CallId ", callId);
       toast(`Call from ${user.username}`, {
         position: "top-center",
         autoClose: false,
@@ -216,6 +227,7 @@ export default function useChatSocket(setIsTyping: any) {
             roomId={roomId}
             user={user}
             callId={callId}
+            callType={callType}
             closeToast={() => close()}
           ></VideoCallAcceptBtn>
         ),
