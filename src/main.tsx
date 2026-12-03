@@ -7,17 +7,17 @@ import { User } from "./lib/context.tsx";
 import { store } from "./redux/store.ts";
 import { Provider } from "react-redux";
 import ToastWrapper from "./utils/ToastWrapper.tsx";
-import BoundaryWrapper from "./lib/BoundaryWrapper.tsx";
+import BoundaryWrapper from "./utils/Boundary/BoundaryWrapper.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Provider store={store}>
-      <User>
-        <BoundaryWrapper>
+    <BoundaryWrapper>
+      <Provider store={store}>
+        <User>
           <App />
-        </BoundaryWrapper>
-        <ToastWrapper />
-      </User>
-    </Provider>
+          <ToastWrapper />
+        </User>
+      </Provider>
+    </BoundaryWrapper>
   </StrictMode>,
 );

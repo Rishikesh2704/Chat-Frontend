@@ -13,7 +13,7 @@ import MessageMain from "../Chat/MessageMain.js";
 import Account from "../Account/Account.js";
 import { Search } from "../Search/Search.js";
 
-import BoundaryWrapper from "../../lib/BoundaryWrapper.js";
+import BoundaryWrapper from "../../utils/Boundary/BoundaryWrapper.js";
 import useChatSocket from "../../hooks/useChatSocket.js";
 import VideoCallModal from "../Chat/VideoCall/VideoCall.js";
 import { ChatNavbar } from "../Chat/ChatNavbar/ChatNavbar.js";
