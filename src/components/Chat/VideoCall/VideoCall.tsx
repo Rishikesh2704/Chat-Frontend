@@ -16,6 +16,7 @@ import userProfile from "../../../assets/user.png";
 export default function VideoCallModal() {
   const ROOM_ID = 1;
   const { socket } = useUser();
+  const { selectedUser } = useAppSelector((state) => state.chat);
   const { videoCallModal, callId } = useAppSelector((state) => state.modal);
   const { remoteVideoRef, localVideoRef, cleanUp } = usePeerToPeer(ROOM_ID);
   const dispatch = useAppDispatch();
@@ -59,7 +60,7 @@ export default function VideoCallModal() {
       <div className="VideoCallModal_Box">
         <div className="Video_Call">
           <div className="LocalVideo">
-            
+            <span className="Video_Username">You</span>
             {videoCallModal.isVideo ? (
               <video
                 className="video"
@@ -72,19 +73,19 @@ export default function VideoCallModal() {
               <img src={userProfile} height={150} width={150} />
             )}
             
-            {/* {!videoCallModal.isVideo && (
-              <audio ref={localVideoRef} autoPlay playsInline muted />
-            )} */}
+          
           </div>
           <div className="LocalVideo">
-           
-              <video
+           <span className="Video_Username">{(selectedUser as User)?.username }</span>
+              {videoCallModal.isVideo ? (<video
                 className="video remote"
                 ref={remoteVideoRef}
                 playsInline
                 autoPlay
-              />
-              {/* <audio ref={remoteAudioRef} autoPlay playsInline  /> */}
+              /> ): (
+              <img src={userProfile} height={150} width={150} />
+            )}
+             
           </div>
 
           <div className="Video_Options">

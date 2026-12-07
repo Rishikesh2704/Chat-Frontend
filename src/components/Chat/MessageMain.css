@@ -29,7 +29,14 @@
   display: none;
 }
 
-.ReceivedDiv{
+.chat_messages {
+  height: 83%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.ReceivedDiv {
   width: 100%;
 }
 
@@ -46,12 +53,12 @@
 }
 
 .SentMessages_Wrapper {
-  width: 100%;  
+  width: 100%;
   display: flex;
-  flex-direction: row-reverse;
   justify-content: end;
   align-items: center;
   gap: 0.51rem;
+  position:relative;
 }
 
 .ReceivedText_Wrapper {
@@ -139,6 +146,15 @@
   gap: 0.7rem;
   cursor: pointer;
   position: relative;
+}
+
+.SentMessages_All {
+  width: fit-content;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 0.5rem;
+  position:relative;  
 }
 
 .messageimg_wrapper {
@@ -236,6 +252,7 @@
   display: none;
   flex-direction: column;
   position: relative;
+  bottom:10%;
 }
 
 .Options_bg {
@@ -250,13 +267,13 @@
   width: 1rem;
   cursor: pointer;
   text-align: center;
-  line-height: 1.3rem;
   border-radius: 50%;
   transition: 0.1s ease-out;
+  padding:0.35rem;
 }
 
 .Options > .optionBtn:hover {
-  background-color: rgb(167, 168, 168);
+  background-color: rgb(213, 213, 213);
   transition: 0.1s ease-out;
 }
 
@@ -270,7 +287,7 @@
   position: absolute;
   bottom: -5rem;
   right: -2rem;
-  background-color: rgb(242, 242, 242);
+  background-color: rgb(243, 243, 243);
   border: 1px solid gainsboro;
   border-radius: 0.45rem;
   overflow: hidden;
@@ -283,13 +300,14 @@
 
 .option > button {
   padding: 0.5rem 0.8rem;
+  width: 100%;
   border: none;
   background: transparent;
   font-family: SF-Pro;
   font-size: 0.8rem;
   display: flex;
   gap: 0.5rem;
-  font-weight:600;
+  font-weight: 600;
 }
 
 .option > button:hover {
@@ -324,4 +342,10 @@
 
 .MessagesLoader {
   /* position:absolute; */
+}
+
+@media only screen and (max-width: 500px) {
+  .chat_messages {
+    height: 82.5%;
+  }
 }

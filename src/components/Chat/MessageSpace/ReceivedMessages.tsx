@@ -9,6 +9,8 @@ import { memo, useRef, useState } from "react";
 import { useOutsideElement } from "../../../hooks/useOutsideElement";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFaceGrin } from "@fortawesome/free-regular-svg-icons";
+import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
+import { toast } from "react-toastify";
 
 type propsType = {
   messages: AllMessageType;
@@ -21,7 +23,7 @@ type propsType = {
     messageId: string,
   ) => void;
 };
-export default memo( function ReceivedMessages(props: propsType) {
+export default memo(function ReceivedMessages(props: propsType) {
   const {
     messages,
     previousMessageTime,
@@ -36,8 +38,17 @@ export default memo( function ReceivedMessages(props: propsType) {
   const [isVisible, setIsVisible] = useState<boolean>(false);
 
   let reactionRef = useRef<any>(null);
+  let optionElementRef = useRef<any>(null);
 
   useOutsideElement(reactionRef, closeReactionOption);
+  useOutsideElement(optionElementRef, closeOptions);
+
+  function closeOptions() {
+    optionElementRef.current.nextElementSibling.classList.remove(
+      "DisplayOptions",
+    );
+    setIsVisible(false);
+  }
 
   function closeReactionOption() {
     reactionRef.current.parentElement.nextElementSibling.classList.remove(
@@ -61,18 +72,44 @@ export default memo( function ReceivedMessages(props: propsType) {
   };
 
   const handleMouseOver = (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
-    const hoverdMessage = e.currentTarget.children[0];
+    const hoverdMessage = e.currentTarget.children[1];
+    const optionsBtn = e.currentTarget.children[0];
+    optionsBtn.classList.add("displayOptionBtn");
     hoverdMessage.classList.add("displayReactionBtn");
   };
 
   const handleMouseLeave = (
     e: React.MouseEvent<HTMLDivElement, MouseEvent>,
   ) => {
-    const hoverdMessage = e.currentTarget.children[0];
+    const hoverdMessage = e.currentTarget.children[1];
+    const optionsBtn = e.currentTarget.children[0];
+
+    optionsBtn.classList.remove("displayOptionBtn");
     hoverdMessage.classList.remove("displayReactionBtn");
   };
 
-  
+  const handleOptions = (e: React.MouseEvent<SVGSVGElement, MouseEvent>) => {
+    setIsVisible(true);
+    const options = e.currentTarget.nextElementSibling as HTMLDivElement;
+    optionElementRef.current = e.target;
+    if (options.classList.contains("DisplayOptions")) {
+      options?.classList.remove("DisplayOptions");
+      return;
+    }
+    options?.classList.add("DisplayOptions");
+  };
+
+  const handleCopyMessage = async (message: string) => {
+    try {
+      await navigator.clipboard.writeText(message);
+      toast("Copied to clipboard", {
+        position: "bottom-center",
+      });
+    } catch (error) {
+      console.log("Failed to copy message: ", error);
+    }
+  };
+
   return (
     <div className="ReceivedDiv" key={messages._id}>
       <h2 className="Messages_Day">
@@ -84,6 +121,25 @@ export default memo( function ReceivedMessages(props: propsType) {
         onMouseOver={(e) => handleMouseOver(e)}
         onMouseLeave={(e) => (!isVisible ? handleMouseLeave(e) : null)}
       >
+        <div className="Options">
+          <FontAwesomeIcon
+            className="optionBtn"
+            icon={faEllipsisVertical}
+            onClick={(e) => handleOptions(e)}
+          />
+          <div className="option">
+            <button
+              className="option_buttton"
+              aria-label="copy message"
+              onClick={() =>
+                handleCopyMessage(messages.messageContent || messages.text)
+              }
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+
         <div className="Reactions">
           <div
             id="ReactionEmoji_Button"
@@ -91,7 +147,7 @@ export default memo( function ReceivedMessages(props: propsType) {
             role="button"
             onClick={(e) => handleReactionEmojis(e)}
           >
-            <FontAwesomeIcon icon ={faFaceGrin}/>
+            <FontAwesomeIcon icon={faFaceGrin} />
           </div>
           <div className="Reaction_Wrapper">
             <EmojiPicker
@@ -105,6 +161,7 @@ export default memo( function ReceivedMessages(props: propsType) {
             />
           </div>
         </div>
+
         <div
           className="ReceivedText_Wrapper"
           id={messages._id}
@@ -151,16 +208,16 @@ export default memo( function ReceivedMessages(props: propsType) {
                 </div>
               )}
           </div>
-          
         </div>
 
         <div className="Message_details">
           {Array.isArray(messages.seen) && (
             <div className="Seen_GroupMembers">
-              {groupMembers && currentUser&&
+              {groupMembers &&
+                currentUser &&
                 getGroupSeenMembers(
                   messages,
-                  currentUser ,
+                  currentUser,
                   allMessages,
                   groupMembers,
                 )?.map((id: any) => (
@@ -188,4 +245,4 @@ export default memo( function ReceivedMessages(props: propsType) {
       </div>
     </div>
   );
-})
+});

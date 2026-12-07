@@ -2,9 +2,8 @@ import React, { useRef, useState } from "react";
 import EmojiPicker, { EmojiStyle } from "emoji-picker-react";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faImage } from "@fortawesome/free-regular-svg-icons";
 import { faFaceGrin, faPaperPlane } from "@fortawesome/free-regular-svg-icons";
-import { faX } from "@fortawesome/free-solid-svg-icons";
+import { faPaperclip, faX } from "@fortawesome/free-solid-svg-icons";
 
 import "./MessageForm.css";
 
@@ -100,7 +99,7 @@ export default function MessageForm(props: propsType) {
       ? onlineUsers[selectedUser._id as any]
       : "";
     const form = new FormData();
-   
+
     form.append("image", file || "");
     form.append("message", message);
     form.append("iv", iv);
@@ -272,38 +271,40 @@ export default function MessageForm(props: propsType) {
   return (
     <div className="SendMessageFrom_Wrapper">
       <form className="message_form" onSubmit={(e) => sendMessage(e)}>
-        <label id="message_label" htmlFor="message_input">
-          message
-        </label>
+        <div className="Message_Input">
+          <label id="message_label" htmlFor="message_input">
+            message
+          </label>
 
-        <input
-          type="text"
-          id="message_input"
-          onChange={(e) => handleTextOnChange(e)}
-          onFocus={handleOnFocus}
-          onBlur={handleOffFocus}
-          placeholder="Message..."
-          value={message as string}
-        ></input>
-        <label id="ImageInputFor" htmlFor="select_image">
-          <FontAwesomeIcon id="ImageIcon" icon={faImage} />
           <input
-            type="file"
-            name="image"
-            id="select_image"
-            onChange={(e) => handleImageUploadChange(e)}
-          />
-          <p className="visually-hidden">emoji</p>
-        </label>
+            type="text"
+            id="message_input"
+            onChange={(e) => handleTextOnChange(e)}
+            onFocus={handleOnFocus}
+            onBlur={handleOffFocus}
+            placeholder="Message..."
+            value={message as string}
+          ></input>
+          <label id="FileInputFor" htmlFor="select_file">
+            <FontAwesomeIcon id="FileIcon" icon={faPaperclip} />
+            <input
+              type="file"
+              name="image"
+              id="select_file"
+              onChange={(e) => handleImageUploadChange(e)}
+            />
+            <p className="visually-hidden">emoji</p>
+          </label>
 
-        <button
-          aria-label="Emojis"
-          type="button"
-          id="Emojis"
-          onClick={(e) => handleEmojiBtn(e)}
-        >
-          <FontAwesomeIcon icon={faFaceGrin} />
-        </button>
+          <button
+            aria-label="Emojis"
+            type="button"
+            id="Emojis"
+            onClick={(e) => handleEmojiBtn(e)}
+          >
+            <FontAwesomeIcon icon={faFaceGrin} />
+          </button>
+        </div>
 
         <button type="submit" id="sendMessage_button" aria-label="send message">
           {!SendingMessage ? (

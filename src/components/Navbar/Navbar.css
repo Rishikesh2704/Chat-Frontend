@@ -20,6 +20,7 @@ nav {
   font-size: 1.35vmax;
   border-radius: 0.6rem;
   position: relative;
+  overflow:hidden;
 }
 
 .Nav_Options {
@@ -82,7 +83,6 @@ nav {
   display: flex;
   align-items: center;
   justify-content: end;
-  gap: 0.5rem;
 
   --icons-width: 50%;
   --icons-height: 100%;
@@ -97,7 +97,7 @@ nav {
   justify-content: center;
   align-items: center;
   text-decoration: none;
-  border-radius: 0.6rem;
+  /* border-radius: 0.6rem; */
   color: rgb(0, 0, 0);
   transition: 0.2s ease-out;
   background: none;
@@ -121,7 +121,6 @@ nav {
   width: var(--icons-width);
   font-size: 1.4vmax;
   cursor: pointer;
-  border-radius: 0.6rem;
   transition: 0.1s ease-out;
   background-color: transparent;
   border: none;

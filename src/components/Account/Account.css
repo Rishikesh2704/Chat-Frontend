@@ -111,6 +111,7 @@
   align-items: center;
   justify-content: center;
   gap: 1.8rem;
+  
 }
 .ChatOptions_Btns {
   width: calc(100% / 4);
@@ -126,11 +127,13 @@
   cursor: pointer;
   justify-content: center;
   align-items: center;
+  
 }
 
 .Btns_tag {
   font-size: 0.9rem;
-  font-family: SF-Bold;
+  font-family: SF-Pro;
+
 }
 
 .ChatOptions_Btns:hover {
@@ -214,14 +217,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: start;
-  gap: 0.5rem;
 }
 
 .Setting_Options-btns {
   border: none;
-  height: 20%;
+  height: 26%;
   width: 100%;
-  border-radius: 0.38rem;
   display: flex;
   align-items: center;
   padding: 0rem 1rem;
@@ -234,6 +235,8 @@
 
 .Setting_Options-btns:hover {
   background: var(--primary-gradient);
+  color: white;
+
 }
 
 .OptionBtn_tag {

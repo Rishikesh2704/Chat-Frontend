@@ -13,7 +13,7 @@ const ICE_CONFIG = {
 export default function usePeerToPeer(roomId: any) {
   const { socket } = useUser();
   const { currentUser } = useAppSelector((state) => state.auth);
-  // const { videoCallModal } = useAppSelector((state) => state.modal);
+  const { videoCallModal } = useAppSelector((state) => state.modal);
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<any>(null);
   const remoteAudioRef = useRef<any>(null);
@@ -60,8 +60,8 @@ export default function usePeerToPeer(roomId: any) {
 
     navigator.mediaDevices
       .getUserMedia({
-        video:true,
-        audio:true,
+        video:videoCallModal.isVideo,
+        audio:videoCallModal.isAudio,
       })
       .then((stream) => {
         cleanUp();

@@ -38,49 +38,53 @@
   border: 1px solid rgb(46, 45, 45);
 }
 
-.chat_messages {
-  height: 85.5%;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-}
 
 .Features {
+  height: 100%;
   width: fit-content;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.5rem;
-  margin-right: 0.7rem;
 }
 
 .Call_Options {
+  height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1.2rem;
 }
 
 .voiceCall_btn,
 .videoCall_btn {
+  height: 100%;
+  width: 2.5rem;
   background: none;
   border: none;
   font-size: 1.01rem;
   cursor: pointer;
+  transition: 0.1s ease-out;
+}
+
+.voiceCall_btn:hover,
+.videoCall_btn:hover {
+  background: var(--primary-gradient);
+  color: white;
+    transition: 0.1s ease-out;
+
 }
 
 .Private_Options {
   height: 100%;
-  width: 5%;
+  width: fit-content;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .options_button {
-  height: 2rem;
-  width: 2rem;
-  border-radius: 50%;
+  height: 100%;
+  width: 2.7rem;
+  aspect-ratio: 1/1;
   background: none;
   border: none;
   display: flex;
@@ -90,8 +94,9 @@
   transition: 0.1s ease-out;
   cursor: pointer;
   &:hover {
-    background: var(--primary-hover-color);
+    background: var(--primary-gradient);
     transition: 0.1s ease-out;
+    color: white;
   }
 }
 
@@ -99,8 +104,8 @@
   height: fit-content;
   z-index: 1;
   position: absolute;
-  bottom: -25%;
-  right: 3%;
+  bottom: -28.5%;
+  right: 2.1%;
   background-color: rgb(242, 242, 242);
   border-radius: 0.45rem;
   display: flex;
@@ -137,9 +142,6 @@
     position: relative;
   }
 
-  .Private_Options {
-    width: 10%;
-  }
 
   .profile img {
     height: 2rem;
@@ -155,7 +157,7 @@
     background-color: rgb(2, 189, 2);
     position: absolute;
     bottom: 0;
-    left:50%;
+    left: 50%;
     z-index: 1;
     border-radius: 50%;
     border: 1px solid rgb(240, 239, 239);
@@ -176,7 +178,4 @@
     bottom: 5%;
   }
 
-  .chat_messages {
-    height: 82.5%;
-  }
 }
