@@ -20,13 +20,35 @@ export const User = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     if (!user) return;
+
+    let isRefreshing = false;
+
     const newSocket = io(import.meta.env.VITE_API, {
       query: { userId: user?._id, username: user?.username },
       withCredentials: true,
     });
+
     setSocket(newSocket);
-    newSocket.emit("connected");
- 
+
+    newSocket.on("connect", () => {
+      isRefreshing = false;
+      newSocket.emit("connected");
+    });
+
+    newSocket.on("connect_error", async (err) => {
+      console.log("Socket-Error: ", err);
+      if (isRefreshing) return;
+      try {
+        if (err.message === "Unauthorized") {
+          isRefreshing = true;
+          newSocket.connect();
+        }
+      } catch (err) {
+        console.log("Socket connection error: ", err);
+        isRefreshing = false;
+      }
+    });
+
     return () => {
       console.log("Disconnection socket");
       newSocket.disconnect();

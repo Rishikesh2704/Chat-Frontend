@@ -312,12 +312,7 @@
     font-size: 3.1vmax;
   }
 
-  #Seen_Message {
-    font-size: 1.5vmax;
-    position: absolute;
-    bottom: -0.5rem;
-    right: -100%;
-  }
+ 
   .SendMessageLoader {
     width: 5vmin;
   }

@@ -6,6 +6,24 @@ const axiosInstance = axios.create({
   withCredentials: true,
 });
 
+let isRefreshing = false;
+let fetchingRefresh:any = null
+export async function getRefreshToken() {
+  if (isRefreshing) {
+    return fetchingRefresh;
+  }
+  try {
+    isRefreshing = true;
+    fetchingRefresh = await axios.get(`http://localhost:3000/auth/refresh`, {
+      withCredentials: true,
+    });
+  } catch (error) {
+    console.log("Get refresh token error: ", error);
+  } finally {
+    isRefreshing = false;
+  }
+}
+
 axiosInstance.interceptors.response.use(
   async (response) => response,
   async (error) => {
@@ -14,9 +32,10 @@ axiosInstance.interceptors.response.use(
     if (error.response.status === 403 && !originalRequest._retry) {
       originalRequest._retry = true;
       try {
-        await axios.get(`${originalRequest.baseURL}/auth/refresh`, {
-          withCredentials: true,
-        });
+        // const res =await axios.get(`${originalRequest.baseURL}/auth/refresh`, {
+        //   withCredentials: true,
+        // });
+        await getRefreshToken();
         return axiosInstance(originalRequest);
       } catch (err: any) {
         console.log(err.response);
@@ -40,8 +59,8 @@ export const axiosBaseQuery =
       return {
         data: result?.data,
       };
-    } catch (error:any) {
-      return { error: error.response.data  };
+    } catch (error: any) {
+      return { error: error.response.data };
     }
   };
 
