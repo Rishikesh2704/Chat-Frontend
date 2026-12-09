@@ -14,7 +14,7 @@ export async function getRefreshToken() {
   }
   try {
     isRefreshing = true;
-    fetchingRefresh = await axios.get(`http://localhost:3000/auth/refresh`, {
+    fetchingRefresh = await axios.get(`${import.meta.env.VITE_API}/auth/refresh`, {
       withCredentials: true,
     });
   } catch (error) {

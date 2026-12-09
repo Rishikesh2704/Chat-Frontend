@@ -204,12 +204,16 @@ export const decryptEncryptedPrivate = async (
 };
 
 export const encryptMessage = async (
-  message: string,
+  message: string | null = null,
   recipientPublicKey: string,
+  file: Uint8Array<ArrayBuffer> | null = null,
 ) => {
-  const encodedMessage = new TextEncoder().encode(message);
+  let encodedMessage 
   const sharedSecret = await deriveSharedKey(recipientPublicKey);
-  if (!sharedSecret) return;
+  if (message) {
+    encodedMessage = new TextEncoder().encode(message);
+  }else if(file) encodedMessage = file
+  if (!sharedSecret || !encodedMessage) return;
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
   const encrypt = await window.crypto.subtle.encrypt(
     { name: "AES-GCM", length: 256, iv },
@@ -228,7 +232,6 @@ export const decryptMessage = async (
   iv: any,
 ) => {
   try {
-   
     const messageBinaryArray = Uint8Array.from(atob(message), (c) =>
       c.charCodeAt(0),
     );

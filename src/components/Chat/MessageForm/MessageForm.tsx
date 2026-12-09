@@ -128,13 +128,23 @@ export default function MessageForm(props: propsType) {
     return await sendGroupMessage({ groupId: group?._id, data: form }).unwrap();
   }
 
-  const handleImageUploadChange = (
+  const handleImageUploadChange = async (
     e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>,
   ) => {
     if (e.target.files) {
       const preview = URL.createObjectURL(e.target.files[0]);
       setPreview(preview);
       setFile(e.target.files ? e.target.files[0] : null);
+      console.log("File: ", e.target.files[0]);
+      if (!isGroup(selectedUser) && selectedUser.publicKey) {
+        const fileBits = new Uint8Array(await e.target.files[0].arrayBuffer())
+        const encryptedFile = await encryptMessage(
+          null,
+          selectedUser.publicKey.publicKey,
+          fileBits,
+        );
+        console.log("Encrypted File: ", encryptedFile)
+      }
     }
   };
 
