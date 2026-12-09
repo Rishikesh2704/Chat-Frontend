@@ -51,7 +51,7 @@ export default function useChatSocket(setIsTyping: any) {
           if (callType === "video") {
             dispatch(setVideoCallModal(true));
           } else {
-            const call:any = {
+            const call: any = {
               view: true,
               isAudio: true,
               isVideo: false,
@@ -80,9 +80,12 @@ export default function useChatSocket(setIsTyping: any) {
   );
 
   useEffect(() => {
-    if (!socket || !currentUser) return;
+    if (!socket || !currentUser) {
+      console.log("Socket or current user not found");
+      return;
+    }
 
-    // socket.emit("connected");
+      socket.emit("connected");
 
     const handleIsTyping = (user: any) => {
       if (user.typerId === currentUser._id) return;

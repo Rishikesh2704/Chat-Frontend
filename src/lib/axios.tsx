@@ -32,10 +32,10 @@ axiosInstance.interceptors.response.use(
     if (error.response.status === 403 && !originalRequest._retry) {
       originalRequest._retry = true;
       try {
-        await axios.get(`${originalRequest.baseURL}/auth/refresh`, {
-          withCredentials: true,
-        });
-        // await getRefreshToken();
+        // await axios.get(`${originalRequest.baseURL}/auth/refresh`, {
+        //   withCredentials: true,
+        // });
+        await getRefreshToken();
         return axiosInstance(originalRequest);
       } catch (err: any) {
         console.log(err.response);

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import { useAppSelector } from "../redux/hooks";
+import { getRefreshToken } from "./axios";
 
 type UserContextType = {
   socket: any;
@@ -32,7 +33,6 @@ export const User = ({ children }: { children: React.ReactNode }) => {
 
     newSocket.on("connect", () => {
       isRefreshing = false;
-      newSocket.emit("connected");
     });
 
     newSocket.on("connect_error", async (err) => {
@@ -41,6 +41,7 @@ export const User = ({ children }: { children: React.ReactNode }) => {
       try {
         if (err.message === "Unauthorized") {
           isRefreshing = true;
+          await getRefreshToken();
           newSocket.connect();
         }
       } catch (err) {

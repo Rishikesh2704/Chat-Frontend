@@ -82,7 +82,6 @@ export default memo(function Friends({error, isLoading}:{error:boolean, isLoadin
     )
   }
 
-  
   return (
     <div className="Chat_Friends">
       {isFriendsOrSearch().map((user: any) => {
