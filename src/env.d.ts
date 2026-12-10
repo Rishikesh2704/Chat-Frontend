@@ -41,9 +41,15 @@ type AllMessageType = {
   receiverId: string;
   text: string;
   messageContent: string;
+  messageType: "text" | "image" | "video" | "document" | "text/image"
   iv: string;
   seen: boolean | string[];
-  image: string;
+  file: {
+    name:string,
+    url:string,
+    type:string,
+    size:number
+  };
   createdAt: string;
   updatedAt: string;
   reactions: string;

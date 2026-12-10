@@ -71,7 +71,6 @@ export default memo(function SentMessages(props: propsType) {
       console.log("Failed to copy message: ", error);
     }
   };
-
   return (
     <>
       <h2 className="Messages_Day">
@@ -112,13 +111,13 @@ export default memo(function SentMessages(props: propsType) {
         <div className="SentMessages_All">
           <p className="sentTime time">{toLocaleTime(messages.createdAt)}</p>
           <div className="SentText_Wrapper">
-            {messages.image && (
+            {messages.messageContent === 'text/image' &&  (
               <div className="messageimg_wrapper">
                 <img
                   className="message_img"
                   height={150}
                   width={250}
-                  src={messages.image}
+                  src={messages.file.url}
                 />
               </div>
             )}

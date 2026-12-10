@@ -33,11 +33,13 @@ export const User = ({ children }: { children: React.ReactNode }) => {
 
     newSocket.on("connect", () => {
       isRefreshing = false;
+      newSocket.emit("connected");
     });
 
     newSocket.on("connect_error", async (err) => {
       console.log("Socket-Error: ", err);
       if (isRefreshing) return;
+      newSocket.disconnect();
       try {
         if (err.message === "Unauthorized") {
           isRefreshing = true;
@@ -45,7 +47,7 @@ export const User = ({ children }: { children: React.ReactNode }) => {
           newSocket.connect();
         }
       } catch (err) {
-        console.log("Socket connection error: ", err);
+        console.log("Socket re-connection error: ", err);
         isRefreshing = false;
       }
     });

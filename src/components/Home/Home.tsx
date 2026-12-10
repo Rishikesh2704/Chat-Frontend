@@ -32,7 +32,7 @@ export default function Home() {
   const [isTyping, setIsTyping] = useState<any>({ id: "", isTyping: false });
 
   const { isError, isLoading, refetch } = useChatUsers();
-
+  
   useChatSocket(setIsTyping);
 
   const handleCreateGroup = () => {

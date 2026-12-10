@@ -12,12 +12,13 @@ import { useUser } from "../../../lib/context";
 import { isGroup } from "../../../utils/IsGroup";
 import type { EmojiClickData } from "emoji-picker-react";
 import { useDeleteMessagesMutation } from "../../../redux/Chat/chatQuerySlice";
+import { decryptMessage, deriveSharedKey } from "../../../utils/End2End";
 
 type propsType = {
   lastMessageRef: React.RefObject<HTMLDivElement | null>;
   groupMembers: Map<string, { username: string; profile: string }> | undefined;
-  isLoading:boolean,
-  isError:boolean,
+  isLoading: boolean;
+  isError: boolean;
 };
 
 export default memo(function Messages(props: propsType) {
@@ -25,7 +26,13 @@ export default memo(function Messages(props: propsType) {
 
   const { socket } = useUser();
   const { currentUser } = useAppSelector((state) => state.auth);
-  const { selectedUser, allMessages } = useAppSelector((state) => state.chat);
+  const { selectedUser, allMessages, onlineUsers } = useAppSelector(
+    (state) => state.chat,
+  );
+
+  if (!currentUser) {
+    return;
+  }
 
   const dispatch = useAppDispatch();
 
@@ -35,6 +42,8 @@ export default memo(function Messages(props: propsType) {
     console.log("No selected User");
     return;
   }
+
+  const receiverSocketId = onlineUsers[selectedUser._id];
 
   const [deleteMessageRequest] = useDeleteMessagesMutation();
 
@@ -46,8 +55,18 @@ export default memo(function Messages(props: propsType) {
       const response = await deleteMessageRequest({
         type: groupOrPrivate,
         messageId: message._id,
+        receiverSocketId,
       }).unwrap();
-      dispatch(updateUserConversation(response?.conversation));
+      const decryptedConversation = await decryptConversationObject(
+        response.conversation,
+      );
+      if(!decryptedConversation) return;
+      dispatch(
+        updateUserConversation({
+          conversation: decryptedConversation,
+          currentUser,
+        }),
+      );
       dispatch(deleteMessage(message));
     } catch (error) {
       console.log(error);
@@ -89,12 +108,40 @@ export default memo(function Messages(props: propsType) {
   };
 
   const isReceiver = (message: any) => {
-    return message.senderId !== currentUser?._id  ;
+    return message.senderId !== currentUser?._id;
   };
+
+  const decryptConversationObject = async (Conversation: Conversation) => {
+    if (!Conversation) {
+      console.log("Conversation is undefined");
+      return ;
+    }
+    if (!selectedUser) return;
+    if (isGroup(selectedUser) || !selectedUser.publicKey) return;
+    const publicKey = selectedUser.publicKey.publicKey;
+    const sharedKey = await deriveSharedKey(publicKey);
+    if (!sharedKey) return;
+    const { lastMessage } = Conversation;
+    const decryptedMessage = await decryptMessage(
+      lastMessage.message,
+      sharedKey,
+      lastMessage.messageIv,
+    );
+
+    const updatedLastMessage = {
+      ...lastMessage,
+      message: decryptedMessage || "",
+    };
+    const updatedConversation = {
+      ...Conversation,
+      lastMessage: updatedLastMessage,
+    };
+    return updatedConversation;
+  };
+
   return (
     <>
-           
-    {isLoading &&  <div className="MessagesLoader blackloader"></div> }
+      {isLoading && <div className="MessagesLoader blackloader"></div>}
       {allMessages.map((messages: AllMessageType) => {
         if (currentUser && isReceiver(messages)) {
           return (

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import {
   addNewMessage,
+  deleteMessage,
   setOnlineUsers,
   updateReaction,
   updateSeenMessage,
@@ -9,8 +10,9 @@ import {
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { useUser } from "../lib/context";
 import { isGroup } from "../utils/IsGroup";
-import { decryptMessage, deriveSharedKey } from "../utils/End2End";
+import { decryptFile, decryptMessage, deriveSharedKey } from "../utils/End2End";
 import axiosInstance from "../lib/axios";
+import axios from "axios";
 import { toast } from "react-toastify";
 import { setCallId, setVideoCallModal } from "../redux/Modal/ModalSlice";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -85,7 +87,7 @@ export default function useChatSocket(setIsTyping: any) {
       return;
     }
 
-      socket.emit("connected");
+    socket.emit("connected");
 
     const handleIsTyping = (user: any) => {
       if (user.typerId === currentUser._id) return;
@@ -118,7 +120,6 @@ export default function useChatSocket(setIsTyping: any) {
     };
 
     const onlineUsersHandler = (UsersList: any) => {
-      console.log("Online users:", UsersList);
       dispatch(setOnlineUsers(UsersList));
     };
 
@@ -132,6 +133,7 @@ export default function useChatSocket(setIsTyping: any) {
       ack: any,
     ) => {
       ack(true);
+      let decryptedFileUrl;
       const senderId = message.savedMessage.senderId;
       const getPublicKey = await axiosInstance.get(
         `/users/publicKey/${senderId}`,
@@ -145,10 +147,23 @@ export default function useChatSocket(setIsTyping: any) {
         sharedSecret,
         message.iv,
       );
+      if (message.savedMessage.messageType != "text") {
+        const fetchedFile = (
+          await axios(message.savedMessage.file.url, {
+            responseType: "arraybuffer",
+          })
+        ).data;
+        decryptedFileUrl = await decryptFile(fetchedFile, sharedSecret);
+      }
+
       if (!decryptedMessage) return;
       const decryptedMessagObject = {
         ...message.savedMessage,
         messageContent: decryptedMessage,
+        file: {
+          ...message.savedMessage.file,
+          url: decryptedFileUrl,
+        },
       };
 
       const lastMessage = {
@@ -178,6 +193,46 @@ export default function useChatSocket(setIsTyping: any) {
       );
     };
 
+    const deletedMessageHandler = async (
+      message: { deletedMessage: AllMessageType; conversation: Conversation },
+      ack: any,
+    ) => {
+      ack(true);
+      const { deletedMessage, conversation } = message;
+      dispatch(deleteMessage(deletedMessage));
+      if (!selectedUser || isGroup(selectedUser) || !selectedUser.publicKey)
+        return;
+
+      const sharedSecret = await deriveSharedKey(
+        selectedUser.publicKey.publicKey,
+      );
+
+      if (!sharedSecret) return;
+
+      const decryptedMessage = await decryptMessage(
+        conversation.lastMessage.message,
+        sharedSecret,
+        conversation.lastMessage.messageIv,
+      );
+
+      if (!decryptedMessage) return;
+
+      const updatedConversation = {
+        ...conversation,
+        lastMessage: {
+          ...conversation.lastMessage,
+          message: decryptedMessage,
+        },
+      };
+
+      dispatch(
+        updateUserConversation({
+          conversation: updatedConversation,
+          currentUser,
+        }),
+      );
+    };
+
     const afterDisconnectedUsers = (onlineUsers: any) => {
       dispatch(setOnlineUsers(onlineUsers));
     };
@@ -185,6 +240,7 @@ export default function useChatSocket(setIsTyping: any) {
     socket.on("Online_Users", onlineUsersHandler);
     socket.on("groupMessage", groupMessageHandler);
     socket.on("privateMessage", privateMessageHandler);
+    socket.on("deletedMessage", deletedMessageHandler);
     socket.on("AfterDisconnection_Online_Users", afterDisconnectedUsers);
 
     socket.on("Typing", handleIsTyping);

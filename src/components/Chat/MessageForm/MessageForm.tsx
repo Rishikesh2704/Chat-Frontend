@@ -22,13 +22,21 @@ import {
 import {
   decryptMessage,
   deriveSharedKey,
+  encryptFile,
   encryptMessage,
 } from "../../../utils/End2End";
-import axiosInstance from "../../../lib/axios";
 
 type propsType = {
   message: string | undefined;
   setMessage: (message: any) => void;
+};
+
+type FileType = {
+  name: string;
+  originalFile:string,
+  blob: Blob;
+  type: string;
+  size: string;
 };
 
 function getSelectedUserSocketId(onlineUsers: any[] | null, selectedUser: any) {
@@ -53,7 +61,7 @@ export default function MessageForm(props: propsType) {
 
   const dispatch = useAppDispatch();
 
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<FileType | null>(null);
   const [preview, setPreview] = useState("");
   const [emojiVisible, setEmojiVisible] = useState(false);
 
@@ -83,7 +91,7 @@ export default function MessageForm(props: propsType) {
   async function messageFriendRequest(
     onlineUsers: any[] | null,
     selectedUser: User,
-    file: File | null,
+    file: FileType | null,
     message: any,
     iv: any,
     conversationId: string | "",
@@ -100,7 +108,10 @@ export default function MessageForm(props: propsType) {
       : "";
     const form = new FormData();
 
-    form.append("image", file || "");
+    form.append("fileBlob", file?.blob || "" );
+    form.append("fileType", file?.type || "");
+    form.append("fileName", file?.name || "");
+    form.append("fileSize", file?.size || "");
     form.append("message", message);
     form.append("iv", iv);
     form.append("conversationId", conversationId);
@@ -114,7 +125,7 @@ export default function MessageForm(props: propsType) {
   async function groupMessageRequest(
     group: Group,
     message: string | undefined,
-    file: File | null,
+    file: FileType | null,
     conversationId: string | "",
   ) {
     if (!file && !message) {
@@ -122,7 +133,7 @@ export default function MessageForm(props: propsType) {
     }
     const form = new FormData();
     form.append("message", message || "");
-    form.append("image", file || "");
+    // form.append("image", file || "");
     form.append("conversationId", conversationId);
     form.append("room", group.roomId);
     return await sendGroupMessage({ groupId: group?._id, data: form }).unwrap();
@@ -132,19 +143,27 @@ export default function MessageForm(props: propsType) {
     e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>,
   ) => {
     if (e.target.files) {
-      const preview = URL.createObjectURL(e.target.files[0]);
-      setPreview(preview);
-      setFile(e.target.files ? e.target.files[0] : null);
-      console.log("File: ", e.target.files[0]);
       if (!isGroup(selectedUser) && selectedUser.publicKey) {
-        const fileBits = new Uint8Array(await e.target.files[0].arrayBuffer())
-        const encryptedFile = await encryptMessage(
-          null,
+        const preview = URL.createObjectURL(e.target.files[0]);
+        setPreview(preview);
+        const encryptedFile = await encryptFile(
+          e.target.files[0],
           selectedUser.publicKey.publicKey,
-          fileBits,
         );
-        console.log("Encrypted File: ", encryptedFile)
+        let File = e.target.files[0];
+        if (!encryptedFile) {
+          return;
+        }
+        const fileObj = {
+          name: File.name,
+          originalFile:preview,
+          blob: encryptedFile,
+          type: File.type,
+          size: File.size.toString(),
+        };
+        setFile(fileObj);
       }
+
     }
   };
 
@@ -178,7 +197,6 @@ export default function MessageForm(props: propsType) {
 
       const decryptedConversationMessage = await decryptConversationObject(
         messageRequest.conversation,
-        selectedUser._id,
       );
 
       !isGroup(selectedUser) &&
@@ -190,10 +208,13 @@ export default function MessageForm(props: propsType) {
             currentUser,
           }),
         );
-
       const newMessageObject = {
         ...messageRequest.newMessage,
         messageContent: message,
+        file:{
+          ...messageRequest.file,
+          url:file?.originalFile
+        }
       };
       dispatch(addNewMessage(newMessageObject));
 
@@ -212,14 +233,13 @@ export default function MessageForm(props: propsType) {
 
   const decryptConversationObject = async (
     Conversation: Conversation,
-    userId: string,
   ) => {
     if (!Conversation) {
       console.log("Conversation is undefined");
       return null;
     }
-    const getPublicKey = await axiosInstance.get(`/users/publicKey/${userId}`);
-    const publicKey = getPublicKey.data.publicKey.publicKey;
+    if(isGroup(selectedUser) ||  !selectedUser.publicKey) return;
+    const publicKey = selectedUser.publicKey.publicKey
     const sharedKey = await deriveSharedKey(publicKey);
     if (!sharedKey) return;
     const { lastMessage } = Conversation;
@@ -228,6 +248,7 @@ export default function MessageForm(props: propsType) {
       sharedKey,
       lastMessage.messageIv,
     );
+    
     const updatedLastMessage = {
       ...lastMessage,
       message: decryptedMessage || "",
@@ -325,7 +346,7 @@ export default function MessageForm(props: propsType) {
         </button>
 
         {preview && (
-          <div className="Preview_Wrapper">
+          <div className="Preview_Wrapper slideInAnimation" >
             <div className="Preview">
               <img
                 className="Preview_Img"
@@ -337,8 +358,10 @@ export default function MessageForm(props: propsType) {
               <button
                 className="Cancel_Button"
                 type="button"
-                onClick={() => {
-                  setPreview("");
+                onClick={(e) => {
+                  e.currentTarget.parentElement?.parentElement?.classList.add('slideOutAnimation')
+                  e.currentTarget.parentElement?.parentElement?.classList.remove('slideInAnimation')
+                  setTimeout(() => setPreview(""), 250);
                   setFile(null);
                 }}
               >

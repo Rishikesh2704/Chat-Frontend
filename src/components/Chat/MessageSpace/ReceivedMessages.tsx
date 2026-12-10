@@ -110,6 +110,7 @@ export default memo(function ReceivedMessages(props: propsType) {
     }
   };
 
+ 
   return (
     <div className="ReceivedDiv" key={messages._id}>
       <h2 className="Messages_Day">
@@ -167,13 +168,13 @@ export default memo(function ReceivedMessages(props: propsType) {
           id={messages._id}
           ref={lastMessageRef}
         >
-          {messages.image && (
+          {messages.messageType === "text/image" && (
             <div className="messageimg_wrapper">
               <img
                 className="message_img"
                 height={150}
                 width={250}
-                src={messages.image}
+                src={messages.file.url}
               />
             </div>
           )}

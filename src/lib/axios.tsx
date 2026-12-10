@@ -6,22 +6,18 @@ const axiosInstance = axios.create({
   withCredentials: true,
 });
 
-let isRefreshing = false;
 let fetchingRefresh:any = null
+let refreshDelay = 3000;
+let refreshedAt = 0;
 export async function getRefreshToken() {
-  if (isRefreshing) {
-    return fetchingRefresh;
+  if(fetchingRefresh) return fetchingRefresh;
+  if(Date.now() - refreshedAt < refreshDelay){
+    return ;
   }
-  try {
-    isRefreshing = true;
-    fetchingRefresh = await axios.get(`${import.meta.env.VITE_API}/auth/refresh`, {
+  fetchingRefresh =axios.get(`${import.meta.env.VITE_API}/auth/refresh`, {
       withCredentials: true,
-    });
-  } catch (error) {
-    console.log("Get refresh token error: ", error);
-  } finally {
-    isRefreshing = false;
-  }
+    }).then(() => {refreshedAt = Date.now()}).finally(() => fetchingRefresh = null)
+    return fetchingRefresh;
 }
 
 axiosInstance.interceptors.response.use(

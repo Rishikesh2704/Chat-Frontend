@@ -204,38 +204,57 @@ export const decryptEncryptedPrivate = async (
 };
 
 export const encryptMessage = async (
-  message: string | null = null,
+  message: string,
   recipientPublicKey: string,
-  file: Uint8Array<ArrayBuffer> | null = null,
 ) => {
-  let encodedMessage 
+  const encodedMessage = new TextEncoder().encode(message);
   const sharedSecret = await deriveSharedKey(recipientPublicKey);
-  if (message) {
-    encodedMessage = new TextEncoder().encode(message);
-  }else if(file) encodedMessage = file
+
   if (!sharedSecret || !encodedMessage) return;
+
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
   const encrypt = await window.crypto.subtle.encrypt(
     { name: "AES-GCM", length: 256, iv },
     sharedSecret,
     encodedMessage,
   );
+
   return {
     encryptedMessage: btoa(String.fromCharCode(...new Uint8Array(encrypt))),
     iv: btoa(String.fromCharCode(...new Uint8Array(iv))),
   };
 };
 
+export const encryptFile = async (file: File, recipientPublicKey: string):Promise<Blob | null> => {
+  let encodedMessage = new Uint8Array(await file.arrayBuffer());
+  const sharedSecret = await deriveSharedKey(recipientPublicKey);
+  if (!sharedSecret || !encodedMessage) return null;
+  const iv = window.crypto.getRandomValues(new Uint8Array(12));
+  const encrypt = await window.crypto.subtle.encrypt(
+    { name: "AES-GCM", length: 256, iv },
+    sharedSecret,
+    encodedMessage,
+  );
+
+  const encryptedBlob = new Blob([iv, encrypt], {
+    type: "application/octet-stream",
+  });
+
+  return encryptedBlob ;
+};
+
 export const decryptMessage = async (
-  message: any,
+  message: string,
   sharedSecret: CryptoKey,
   iv: any,
 ) => {
   try {
-    const messageBinaryArray = Uint8Array.from(atob(message), (c) =>
+    let messageBinaryArray = Uint8Array.from(atob(message), (c) =>
       c.charCodeAt(0),
     );
+
     const ivArrayBuffer = Uint8Array.from(atob(iv), (c) => c.charCodeAt(0));
+    if (!messageBinaryArray) throw new Error("Empty args");
     const decryptedMessage = await window.crypto.subtle.decrypt(
       {
         name: "AES-GCM",
@@ -250,5 +269,29 @@ export const decryptMessage = async (
     return decodedMessage;
   } catch (error) {
     console.log("Failed To Decrypt Message: ", error);
+  }
+};
+
+export const decryptFile = async (fileBuffer: ArrayBuffer, sharedSecret: CryptoKey):Promise<string | null> => {
+  try {
+    if (!fileBuffer) throw new Error("Empty args");
+    const iv = fileBuffer.slice(0, 12);
+    const encryptedFile = fileBuffer.slice(12);
+    const decryptedFile = await window.crypto.subtle.decrypt(
+      {
+        name: "AES-GCM",
+        length: 256,
+        iv: iv,
+      },
+      sharedSecret,
+      encryptedFile,
+    );
+
+    const decryptedBlob = new Blob([decryptedFile]);
+    const imageUrl= URL.createObjectURL(decryptedBlob);
+    return imageUrl;
+  } catch (error) {
+    console.log("Failed To Decrypt Message: ", error);
+    return null
   }
 };

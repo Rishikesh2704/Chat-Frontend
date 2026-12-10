@@ -38,10 +38,11 @@ export const chatApi = createApi({
             })
         }),
 
-        deleteMessages: build.mutation<any, {type:string, messageId: string}>({
-            query: ({type, messageId}) => ({
+        deleteMessages: build.mutation<any, {type:string, messageId: string, receiverSocketId: string}>({
+            query: ({type, messageId, receiverSocketId}) => ({
                 url:`/${type}/deleteMessage/${messageId}`,
-                method:'DELETE'
+                method:'DELETE', 
+                data:{receiverSocketId},  
             })
         }),
 

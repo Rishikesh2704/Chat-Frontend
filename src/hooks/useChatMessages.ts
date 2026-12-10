@@ -2,8 +2,9 @@ import { useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { prependMessages, setAllMessages } from "../redux/Chat/ChatSlice";
 import { useGetMessagesMutation } from "../redux/Chat/chatQuerySlice";
-import { decryptMessage, deriveSharedKey } from "../utils/End2End";
+import { decryptFile, decryptMessage, deriveSharedKey } from "../utils/End2End";
 import { isGroup } from "../utils/IsGroup";
+import axios from "axios";
 
 export default function useChatMessages(
   MessageSpaceRef: React.RefObject<HTMLDivElement | null>,
@@ -15,25 +16,6 @@ export default function useChatMessages(
 
   const skipMessages = useRef(0);
   const loadingRef = useRef(false);
-
-  // const fetchMessages = async (
-  //   selectedUser: User | Group,
-  //   skipMessages: number,
-  // ) => {
-  //   if (!selectedUser) {
-  //     console.log(" Selected User:", selectedUser);
-  //     return;
-  //   }
-  //   // const isGroup = Object.hasOwn(selectedUser, "roomId");
-  //   const UserMessageAPI = `${import.meta.env.VITE_API}/messages/${selectedUser._id}/${skipMessages}`;
-  //   const response = await axiosInstance.get(UserMessageAPI);
-  //   // const reversed = isGroup
-  //   //   ? response.data.groupMessages.toReversed()
-  //   //   : response.data.messages.toReversed();
-  //   const reversed = response.data.messages.toReversed();
-  //   return reversed;
-  // };
-
   const [getMessages, { isLoading, isError }] = useGetMessagesMutation();
 
   useEffect(() => {
@@ -45,30 +27,8 @@ export default function useChatMessages(
           skipMessages: skipMessages.current,
         }).unwrap();
         [];
-        if (!isGroup(selectedUser) && selectedUser.publicKey) {
-        let sharedSecret = await deriveSharedKey(
-            selectedUser.publicKey.publicKey,
-          );
-          if (!sharedSecret) return;
-          let decryptedMessages = data.map(
-            async (encryptedMessage: AllMessageType) => {
-              const decryptedMessage = await decryptMessage(
-                encryptedMessage.messageContent,
-                sharedSecret,
-                encryptedMessage.iv,
-              );
-              const decryptedMessageObject = {
-                ...encryptedMessage,
-                messageContent: decryptedMessage,
-              };
-              return decryptedMessageObject;
-            },
-          );
-          let messages = await Promise.all(decryptedMessages);
-          dispatch(setAllMessages(messages));
-          return;
-        }
-        dispatch(setAllMessages(data));
+        const messages = await decryptAllMessagesAndFiles(data);
+        dispatch(setAllMessages(messages));
       } catch (error) {
         console.log("Failed to fetch recent messages: ", error);
       }
@@ -96,30 +56,8 @@ export default function useChatMessages(
           selectedUserId: selectedUser._id,
           skipMessages: skipMessages.current,
         }).unwrap();
-         if (!isGroup(selectedUser) && selectedUser.publicKey) {
-        let sharedSecret = await deriveSharedKey(
-            selectedUser.publicKey.publicKey,
-          );
-          if (!sharedSecret) return;
-          let decryptedMessages = data.map(
-            async (encryptedMessage: AllMessageType) => {
-              const decryptedMessage = await decryptMessage(
-                encryptedMessage.messageContent,
-                sharedSecret,
-                encryptedMessage.iv,
-              );
-              const decryptedMessageObject = {
-                ...encryptedMessage,
-                messageContent: decryptedMessage,
-              };
-              return decryptedMessageObject;
-            },
-          );
-          let messages = await Promise.all(decryptedMessages);
+        const messages = await decryptAllMessagesAndFiles(data);
         dispatch(prependMessages(messages));
-         return;
-        }
-        dispatch(setAllMessages(data));
       } catch (error) {
         console.log(error);
       } finally {
@@ -151,6 +89,76 @@ export default function useChatMessages(
       skipMessages.current = 0;
     };
   }, [selectedUser]);
+
+  const decryptAllMessagesAndFiles = async (data: AllMessageType[]) => {
+    if (selectedUser && !isGroup(selectedUser) && selectedUser?.publicKey) {
+      let sharedSecret = await deriveSharedKey(
+        selectedUser.publicKey.publicKey,
+      );
+
+      if (!sharedSecret) return;
+
+      let decryptedMessages = data.map(
+        async (encryptedMessage: AllMessageType) => {
+          const decryptedMessage = await decryptMessage(
+            encryptedMessage.messageContent,
+            sharedSecret,
+            encryptedMessage.iv,
+          );
+          if(!decryptedMessage) {console.log("empty decrypted message"); return}
+          const decryptedMessageObject = {
+            ...encryptedMessage,
+            messageContent: decryptedMessage,
+          };
+
+          const decryptedMessageAndFileObj = await decryptFileUrl(decryptedMessageObject);
+          return decryptedMessageAndFileObj;
+        },
+      );
+      let messages = await Promise.all(decryptedMessages);
+      return messages;
+    }
+    return data;
+  };
+
+  const decryptFileUrl = async (message: AllMessageType) => {
+    if (!selectedUser) {
+      console.log("Is a group");
+      return;
+    }
+    if (isGroup(selectedUser) || !selectedUser.publicKey) {
+      console.log("Public Key Empty")
+      return;
+    }
+
+    const sharedKey: CryptoKey | null = await deriveSharedKey(
+      selectedUser.publicKey.publicKey,
+    );
+
+    if (!sharedKey) {
+      console.log("No Shared Key");
+      return;
+    }
+
+    if (message.messageType === "text") return message;
+
+    const fileBlob: ArrayBuffer = (
+      await axios.get(message.file.url, {
+        responseType: "arraybuffer",
+      })
+    ).data;
+
+    const url = await decryptFile(fileBlob, sharedKey);
+    const newMessage = {
+      ...message,
+      file: {
+        ...message.file,
+        url: url,
+      },
+    };
+
+    return newMessage;
+  };
 
   return { isLoading, isError };
 }

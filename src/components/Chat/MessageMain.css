@@ -57,7 +57,7 @@
   display: flex;
   justify-content: end;
   align-items: center;
-  gap: 0.51rem;
+  gap: 3.3rem;
   position:relative;
 }
 
@@ -255,7 +255,6 @@
   flex-direction: column;
   position: relative;
   bottom:10%;
-  right:12%;
 }
 
 .Options_bg {
