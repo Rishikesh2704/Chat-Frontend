@@ -31,4 +31,5 @@
     align-items:center;
     gap:0.4rem;
     letter-spacing: 0.1rem;
+    cursor: pointer;
 }

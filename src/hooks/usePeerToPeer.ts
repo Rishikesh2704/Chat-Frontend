@@ -1,41 +1,42 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useUser } from "../lib/context";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { setVideoCallModal } from "../redux/Modal/ModalSlice";
 import { toast } from "react-toastify";
 
 const ICE_CONFIG = {
-  iceServers: [
-    { urls: "stun:stun.l.google.com:19302" },
-  ],
+  iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
 };
 
 export default function usePeerToPeer(roomId: any) {
   const { socket } = useUser();
   const { currentUser } = useAppSelector((state) => state.auth);
   const { videoCallModal } = useAppSelector((state) => state.modal);
+  const [cameraMode, setCameraMode] = useState<"user" | "environment">("user");
   const localVideoRef = useRef<HTMLVideoElement>(null);
   const remoteVideoRef = useRef<any>(null);
   const remoteAudioRef = useRef<any>(null);
-  const localStreamRef = useRef<any>(null);
-  const peersRef = useRef<RTCPeerConnection | null>(null); 
+  const localStreamRef = useRef<MediaStream | null>(null);
+  const peersRef = useRef<RTCPeerConnection | null>(null);
   const dispatch = useAppDispatch();
 
   const createPeerConnection = (peerId: any) => {
     const pc = new RTCPeerConnection(ICE_CONFIG);
-
-    localStreamRef.current.getTracks().forEach((track: any) => {
-      pc.addTrack(track, localStreamRef.current);
-    });
+    if (localStreamRef.current) {
+      localStreamRef.current.getTracks().forEach((track: any) => {
+        pc.addTrack(track, localStreamRef.current as any);
+      });
+    }
 
     pc.onicecandidate = ({ candidate }) => {
       if (candidate) socket.emit("iceCandidate", { to: peerId, candidate });
     };
 
-    pc.ontrack = ({ streams: [stream] }) => {
-      // if(e.track.kind === 'audio') remoteAudioRef.current.srcObject = e.streams[0]
+    pc.ontrack = (e) => {
+      if (e.track.kind === "audio")
+        remoteAudioRef.current.srcObject = e.streams[0];
       // if(e.track.kind === 'video') remoteVideoRef.current.srcObject = e.streams[0];
-      remoteVideoRef.current.srcObject = stream;
+      remoteVideoRef.current.srcObject = e.streams[0];
     };
     peersRef.current = pc;
     return pc;
@@ -55,17 +56,49 @@ export default function usePeerToPeer(roomId: any) {
     }
   };
 
-  useEffect(() => {
-    
+  const switchCamera = useCallback(async () => {
+    try {
+      const newMode = cameraMode=== 'user' ? 'environment' : 'user';
+      const oldVideoTrack = localStreamRef.current?.getTracks()[0];
+      if (oldVideoTrack && localStreamRef.current) {
+        oldVideoTrack.stop();
+        localStreamRef.current.removeTrack(oldVideoTrack);
+      }
 
+      const newVideo = await navigator.mediaDevices.getUserMedia({
+        video: videoCallModal.isVideo ? { facingMode: newMode } : false,
+        audio: videoCallModal.isAudio,
+      });
+
+      const newVideoTrack = newVideo.getTracks()[0];
+      localStreamRef.current?.addTrack(newVideoTrack);
+
+      if (localVideoRef.current) {
+        localVideoRef.current.srcObject = localStreamRef.current;
+      }
+      if (peersRef.current) {
+       const videoSender = peersRef.current
+          ?.getSenders()
+          .find((sender) => sender.track?.kind === "video");
+       if(videoSender){
+        await videoSender.replaceTrack(newVideoTrack)
+       }
+      }
+      setCameraMode(newMode);
+    } catch (error) {
+      console.log("Failed To switch camera", error)
+    }
+  }, [cameraMode, videoCallModal.isVideo]);
+
+  useEffect(() => {
     navigator.mediaDevices
       .getUserMedia({
-        video:videoCallModal.isVideo,
-        audio:videoCallModal.isAudio,
+        video: videoCallModal.isVideo ? { facingMode: cameraMode } : false,
+        audio: videoCallModal.isAudio,
       })
       .then((stream) => {
         cleanUp();
-      
+
         localStreamRef.current = stream;
         if (localVideoRef.current) localVideoRef.current.srcObject = stream;
 
@@ -73,7 +106,6 @@ export default function usePeerToPeer(roomId: any) {
           roomId,
           username: currentUser?.username,
         });
-      
       })
       .catch((err) => console.log("Access denied.", err));
 
@@ -136,7 +168,13 @@ export default function usePeerToPeer(roomId: any) {
       socket.off("end_videoCall", handleEndCall);
       cleanUp();
     };
-  }, [currentUser]);
+  }, [currentUser, cameraMode]);
 
-  return { remoteVideoRef, remoteAudioRef, localVideoRef, cleanUp };
+  return {
+    switchCamera,
+    remoteVideoRef,
+    remoteAudioRef,
+    localVideoRef,
+    cleanUp,
+  };
 }

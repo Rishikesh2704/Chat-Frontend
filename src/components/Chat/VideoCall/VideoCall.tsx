@@ -4,6 +4,7 @@ import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { setVideoCallModal } from "../../../redux/Modal/ModalSlice";
 import "./VideoCall.css";
 import {
+  faCameraRotate,
   // faMicrophone,
   // faMicrophoneSlash,
   faPhoneSlash,
@@ -18,7 +19,13 @@ export default function VideoCallModal() {
   const { socket } = useUser();
   const { selectedUser } = useAppSelector((state) => state.chat);
   const { videoCallModal, callId } = useAppSelector((state) => state.modal);
-  const { remoteVideoRef, localVideoRef, cleanUp } = usePeerToPeer(ROOM_ID);
+  const {
+    switchCamera,
+    remoteVideoRef,
+    remoteAudioRef,
+    localVideoRef,
+    cleanUp,
+  } = usePeerToPeer(ROOM_ID);
   const dispatch = useAppDispatch();
 
   const handleEndCall = () => {
@@ -55,6 +62,10 @@ export default function VideoCallModal() {
   //   dispatch(setVideoCallModal(call))
   // }
 
+  const handleCameraSwitch = () => {
+   switchCamera()
+  };
+
   return (
     <div className="VideoCallModal_Background" onClick={handleCloseModal}>
       <div className="VideoCallModal_Box">
@@ -72,20 +83,24 @@ export default function VideoCallModal() {
             ) : (
               <img src={userProfile} height={150} width={150} />
             )}
-            
-          
           </div>
           <div className="LocalVideo">
-           <span className="Video_Username">{(selectedUser as User)?.username }</span>
-              {videoCallModal.isVideo ? (<video
+            <span className="Video_Username">
+              {(selectedUser as User)?.username}
+            </span>
+            {videoCallModal.isVideo ? (
+              <video
                 className="video remote"
                 ref={remoteVideoRef}
                 playsInline
                 autoPlay
-              /> ): (
+              />
+            ) : (
               <img src={userProfile} height={150} width={150} />
             )}
-             
+            {!videoCallModal.isVideo && (
+              <audio ref={remoteAudioRef} autoPlay playsInline />
+            )}
           </div>
 
           <div className="Video_Options">
@@ -96,6 +111,9 @@ export default function VideoCallModal() {
             </button> */}
             <button className="Btn end" onClick={handleEndCall}>
               <FontAwesomeIcon icon={faPhoneSlash} />
+            </button>
+            <button className="Btn switch" onClick={handleCameraSwitch}>
+              <FontAwesomeIcon icon={faCameraRotate} />
             </button>
             {/* <button className="Btn videoCall" onClick={handleVideo}>
               <FontAwesomeIcon icon={!videoCallModal.isVideo ? faVideo : faVideoSlash} />
