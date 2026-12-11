@@ -14,7 +14,7 @@ import { useLogoutMutation } from "../../redux/Auth/authQuerySlice";
 
 export default function Navbar() {
   const { socket } = useUser();
-  const { currentUser } = useAppSelector(state => state.auth);
+  const { currentUser } = useAppSelector((state) => state.auth);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const page = useLocation();
@@ -28,15 +28,15 @@ export default function Navbar() {
     },
   ];
 
-  const [ logout ] = useLogoutMutation();
-
+  const [logout] = useLogoutMutation();
 
   const handleLogOut = async () => {
     try {
-       await logout().unwrap();
-       dispatch(removeCurrentUser());
-       socket && socket.disconnect();
-       navigate("/authentication/login");
+      await logout().unwrap();
+      dispatch(setShowDetails({ currentUser: true, state: false }));
+      dispatch(removeCurrentUser());
+      socket && socket.disconnect();
+      navigate("/authentication/login");
     } catch (error) {
       console.log("Failed to logout: ", error);
     }
@@ -55,9 +55,16 @@ export default function Navbar() {
                 dispatch(setShowDetails({ currentUser: true, state: true }))
               }
             >
-              {currentUser?
-              <img id="navbar_profileImg" src={currentUser.profile} height={50} width={50}/>:
-              icon.icon}
+              {currentUser ? (
+                <img
+                  id="navbar_profileImg"
+                  src={currentUser.profile}
+                  height={50}
+                  width={50}
+                />
+              ) : (
+                icon.icon
+              )}
             </button>
           ))}
           <button

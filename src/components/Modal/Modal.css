@@ -80,8 +80,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color:gainsboro;
-  position:relative;
+  background-color: gainsboro;
+  position: relative;
 }
 
 #Group_ProfileImg {
@@ -91,23 +91,23 @@
   border-radius: 50%;
 }
 
-#Group_ProfileIcon{
+#Group_ProfileIcon {
   font-size: 2rem;
 }
 
-#Group_ProfileUpload{
-  width:0;
+#Group_ProfileUpload {
+  width: 0;
   visibility: hidden;
 }
 
-.Group_ProfileUploadBtn{
-  position:absolute;
-  bottom:0;
-  right:0;
-  cursor:pointer;
+.Group_ProfileUploadBtn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  cursor: pointer;
 }
-.Group_ProfileUploadBtn:hover{
-  color:rgb(68, 68, 68);
+.Group_ProfileUploadBtn:hover {
+  color: rgb(68, 68, 68);
 }
 
 .GroupName {
@@ -133,7 +133,7 @@
   width: 82%;
   height: 47%;
   background-color: rgb(244, 244, 244);
-  border:1px solid rgb(222, 222, 222);
+  border: 1px solid rgb(222, 222, 222);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -208,9 +208,9 @@
 }
 
 .Create_Group_Button {
-  position:absolute;
-  bottom:-0.2rem;
-  left:50%;
+  position: absolute;
+  bottom: -0.2rem;
+  left: 50%;
   transform: translateX(-50%);
   padding: 0.4rem 0.6rem;
   font-family: SF-Bold;
@@ -219,7 +219,7 @@
   border-radius: 0.35rem;
   cursor: pointer;
   margin-bottom: 1rem;
-  font-weight:600
+  font-weight: 600;
 }
 
 .disabled {
@@ -316,14 +316,15 @@
 @media only screen and (max-width: 500px) {
   .Modal_Background {
     width: 100vw;
+    height: 100vh;
     top: 0;
   }
 
   .Modal_Box {
-    height: auto;
-    width: 85%;
+    height: 100%;
+    width: 100%;
     background-color: var(--secondary-color);
-    border-radius: 0.56rem;
+    border-radius: 0rem;
     animation: slideInFromTop 0.3s ease-out forwards;
     display: flex;
     flex-direction: column;
@@ -333,9 +334,8 @@
   }
 
   .Modal_User_Wrapper {
-    height: 13vmin;
+    height: 8vmin;
     width: 96%;
-    padding-bottom: 0;
   }
 
   .Modal_User_Wrapper > figure > .profile_picture {
@@ -345,5 +345,82 @@
 
   .Modal_User_Wrapper > .User_Details > h2 {
     font-size: 1rem;
+  }
+
+  .Group_Wrapper {
+    flex-direction: column;
+    padding: 1rem 0rem;
+  }
+  .Group_Details {
+    width: 100%;
+    height: 55%;
+  }
+
+  .Group_Profile {
+    height: 3.3rem;
+  }
+
+  #GroupName_Label {
+    font-size: 0.8rem;
+  }
+
+  #Group_ProfileIcon {
+    font-size: 1.5rem;
+  }
+
+  #GroupName_Input {
+    height: 37%;
+  }
+
+  .GroupMembers {
+    width: 100%;
+    gap: 0.7rem;
+  }
+  .GroupMembers_H1 {
+    position: relative;
+    left: 0.6rem;
+    font-size: 0.8rem;
+  }
+  #GroupMembers_NoMembers {
+    top: 2.5rem;
+  }
+  .GroupMembers_Selected {
+    align-items: center;
+    gap:0.5rem;
+    overflow:scroll;
+  }
+
+  .MembersSelection {
+    width: 100%;
+    height:35%;
+    padding-left: 0rem;
+    align-items: center;
+  }
+
+  #MemeberSelection_H1 {
+    font-size: 2.2vmax;
+    position: absolute;
+    top: 0;
+    left: 1.2rem; 
+  }
+
+  #search_input {
+    width: 90%;
+    font-size: 0.9rem;
+  }
+
+  .ModalSearch {
+    justify-content: center !important ;
+    height:2rem;
+  }
+
+  .ModalUser_Details{
+    font-size:1.25vmax;
+  } 
+
+  .Selecetd_User_Wrapper{
+    width:85%;
+    padding-top:0.8rem;
+    padding-bottom:0.8rem;
   }
 }

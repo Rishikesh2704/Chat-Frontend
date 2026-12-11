@@ -58,35 +58,41 @@ export default function usePeerToPeer(roomId: any) {
 
   const switchCamera = useCallback(async () => {
     try {
-      const newMode = cameraMode=== 'user' ? 'environment' : 'user';
-      const oldVideoTrack = localStreamRef.current?.getTracks()[0];
-      if (oldVideoTrack && localStreamRef.current) {
-        oldVideoTrack.stop();
-        localStreamRef.current.removeTrack(oldVideoTrack);
-      }
+      console.log("Switch Camera");
+      const newMode = cameraMode === "user" ? "environment" : "user";
 
       const newVideo = await navigator.mediaDevices.getUserMedia({
-        video: videoCallModal.isVideo ? { facingMode: newMode } : false,
-        audio: videoCallModal.isAudio,
+        video: { facingMode: newMode },
+        audio: false,
       });
 
-      const newVideoTrack = newVideo.getTracks()[0];
-      localStreamRef.current?.addTrack(newVideoTrack);
+      const newVideoTrack = newVideo.getVideoTracks()[0];
+      const oldVideoTrack = localStreamRef.current?.getVideoTracks()[0];
+
+      if (peersRef.current) {
+        const videoSender = peersRef.current
+          ?.getSenders()
+          .find((sender) => sender.track?.kind === "video");
+        if (videoSender) {
+          await videoSender.replaceTrack(newVideoTrack);
+        }
+      }
+
+      if (oldVideoTrack) {
+        oldVideoTrack.stop();
+        localStreamRef.current?.removeTrack(oldVideoTrack);
+      }
+
+      if (newVideoTrack) {
+        localStreamRef.current?.addTrack(newVideoTrack);
+      }
 
       if (localVideoRef.current) {
         localVideoRef.current.srcObject = localStreamRef.current;
       }
-      if (peersRef.current) {
-       const videoSender = peersRef.current
-          ?.getSenders()
-          .find((sender) => sender.track?.kind === "video");
-       if(videoSender){
-        await videoSender.replaceTrack(newVideoTrack)
-       }
-      }
       setCameraMode(newMode);
     } catch (error) {
-      console.log("Failed To switch camera", error)
+      console.log("Failed To switch camera", error);
     }
   }, [cameraMode, videoCallModal.isVideo]);
 
@@ -165,10 +171,11 @@ export default function usePeerToPeer(roomId: any) {
       socket.off("offer", handleOffer);
       socket.off("answer", handleAnswer);
       socket.off("iceCandidate", handleIceCandidate);
-      socket.off("end_videoCall", handleEndCall);
+      socket.off("end_Call", handleEndCall);
+      socket.off("CallRequest_Rejected", handleCallRejected);
       cleanUp();
     };
-  }, [currentUser, cameraMode]);
+  }, [currentUser]);
 
   return {
     switchCamera,

@@ -6,7 +6,9 @@ import { useSearchMutation } from "../../redux/Modal/modalQuerySlice";
 import { useCreateGroupMutation } from "../../redux/Group/groupQuerySlice";
 import { toast } from "react-toastify";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCamera, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faCamera, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { useAppDispatch } from "../../redux/hooks";
+import { setViewModal } from "../../redux/Modal/ModalSlice";
 
 export const CreateGroupModal = () => {
   const [preview, setPreview] = useState<string>("");
@@ -19,6 +21,8 @@ export const CreateGroupModal = () => {
 
   const [createGroup] = useCreateGroupMutation();
   const [search, { isLoading }] = useSearchMutation();
+
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     if (!searchQuery) return;
@@ -87,17 +91,22 @@ export const CreateGroupModal = () => {
   };
   return (
     <div className="Group_Wrapper">
+      <div
+        className="Close_Details"
+        aria-label="close details"
+        onClick={() => dispatch(setViewModal(false))}
+      >
+        <FontAwesomeIcon icon={faXmark} className="Close_Icon" />
+      </div>
+      
       <div className="Group_Details">
         <div className="Group_nameProfileWrapper">
           <div className="Group_Profile">
-            {preview?(<img
-              id="Group_ProfileImg"
-              src={preview}
-              alt=""
-            ></img>):(
-              <FontAwesomeIcon id="Group_ProfileIcon" icon={faUser}/>
-            )
-            }
+            {preview ? (
+              <img id="Group_ProfileImg" src={preview} alt=""></img>
+            ) : (
+              <FontAwesomeIcon id="Group_ProfileIcon" icon={faUser} />
+            )}
 
             <label
               htmlFor="Group_ProfileUpload"

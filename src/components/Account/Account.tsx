@@ -15,11 +15,12 @@ import {
   faVideo,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
-import { setCurrentUser } from "../../redux/Auth/AuthSlice";
+import { removeCurrentUser, setCurrentUser } from "../../redux/Auth/AuthSlice";
 import { useSetProfileMutation } from "../../redux/Chat/chatQuerySlice";
 import { toast } from "react-toastify";
 import { useLogoutMutation } from "../../redux/Auth/authQuerySlice";
 import { useNavigate } from "react-router";
+import { useUser } from "../../lib/context";
 
 function toLocaleTime(time: string) {
   const date = new Date(time);
@@ -28,13 +29,14 @@ function toLocaleTime(time: string) {
 }
 
 export default function Account() {
+  const { socket } = useUser();
   const [preview, setPreview] = useState<string>("");
   const [file, setFile] = useState<File>();
   const { currentUser } = useAppSelector((state) => state.auth);
   const { selectedUser, showDetails } = useAppSelector((state) => state.chat);
   const current_user = showDetails.currentUser ? currentUser : selectedUser;
   const groupMembers = useGroupMembers();
-  console.log("Profile : ", current_user);
+
   const dispatch = useAppDispatch();
   const [setProfile] = useSetProfileMutation();
   const [logout] = useLogoutMutation();
@@ -79,6 +81,18 @@ export default function Account() {
     }
   };
 
+  const handleLogOut = async () => {
+    try {
+      await logout().unwrap();
+      dispatch(setShowDetails({ currentUser: true, state: false }));
+      dispatch(removeCurrentUser());
+      socket && socket.disconnect();
+      navigate("/authentication/login");
+    } catch (error) {
+      console.log("Failed to logout: ", error);
+    }
+  };
+
   return (
     <main className="Account">
       <div
@@ -92,9 +106,8 @@ export default function Account() {
       </div>
 
       <div className="Account_Profile">
-
         <figure className="Account_Image">
-        <h1 id="Profile_Heading">Profile</h1>
+          <h1 id="Profile_Heading">Profile</h1>
           <div className="Profile_Wrapper">
             <img
               className="Profile"
@@ -131,11 +144,7 @@ export default function Account() {
             <p>Update Profile</p>
           </button>
         )}
-
-       
-
       </div>
-
 
       {current_user !== currentUser && (
         <div className="ChatOptions">
@@ -154,24 +163,24 @@ export default function Account() {
         </div>
       )}
 
-       <div className="Account_Info">
-          {currentUser && !isGroup(currentUser) && (
-            <div className="rows">
-              <h2>Email</h2>
-              <span>
-                {current_user && !isGroup(current_user) && current_user.email}
-              </span>
-            </div>
-          )}
+      <div className="Account_Info">
+        {currentUser && !isGroup(currentUser) && (
           <div className="rows">
-            <h2>Created At</h2>
-            <span> {current_user && toLocaleTime(current_user.createdAt)}</span>
+            <h2>Email</h2>
+            <span>
+              {current_user && !isGroup(current_user) && current_user.email}
+            </span>
           </div>
-          <div className="rows">
-            <h2>Updated At</h2>
-            <span>{current_user && toLocaleTime(current_user.updatedAt)}</span>
-          </div>
+        )}
+        <div className="rows">
+          <h2>Created At</h2>
+          <span> {current_user && toLocaleTime(current_user.createdAt)}</span>
         </div>
+        <div className="rows">
+          <h2>Updated At</h2>
+          <span>{current_user && toLocaleTime(current_user.updatedAt)}</span>
+        </div>
+      </div>
 
       {groupMembers && (
         <div className="GroupMembers_Info">
@@ -208,13 +217,7 @@ export default function Account() {
               <FontAwesomeIcon icon={faKey} />
               <p className="OptionBtn_tag">Change Password</p>
             </button>
-            <button
-              className="Setting_Options-btns"
-              onClick={async () => {
-                await logout();
-                navigate("/authentication/login");
-              }}
-            >
+            <button className="Setting_Options-btns" onClick={handleLogOut}>
               <FontAwesomeIcon icon={faArrowRightFromBracket} />
               <p className="OptionBtn_tag">Logout</p>
             </button>

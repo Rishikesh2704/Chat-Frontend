@@ -32,7 +32,7 @@ export default function Home() {
   const [isTyping, setIsTyping] = useState<any>({ id: "", isTyping: false });
 
   const { isError, isLoading, refetch } = useChatUsers();
-  
+
   useChatSocket(setIsTyping);
 
   const handleCreateGroup = () => {
@@ -81,7 +81,6 @@ export default function Home() {
           </div>
         )}
       </section>
-
       {showDetails.state && (
         <aside className="Account_Details">
           <Account />
