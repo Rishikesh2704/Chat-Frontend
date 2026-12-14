@@ -25,7 +25,7 @@ axiosInstance.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
     if (!originalRequest) return error;
-    if (error.response.status === 403 && !originalRequest._retry) {
+    if (error.response.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       try {
         // await axios.get(`${originalRequest.baseURL}/auth/refresh`, {
@@ -56,6 +56,7 @@ export const axiosBaseQuery =
         data: result?.data,
       };
     } catch (error: any) {
+      console.log("Redux-Api error:", error.response.data)
       return { error: error.response.data };
     }
   };

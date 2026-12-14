@@ -353,4 +353,8 @@
     position: absolute;
     bottom: -0.5rem;
   }
+  .Typing_Wrapper{
+    width:90%;
+    padding-left:0rem;
+  }
 }

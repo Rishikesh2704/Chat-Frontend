@@ -3,6 +3,7 @@ import { useUser } from "../lib/context";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { setVideoCallModal } from "../redux/Modal/ModalSlice";
 import { toast } from "react-toastify";
+import { asyncFunctionWrapper } from "../utils/TryCatch";
 
 const ICE_CONFIG = {
   iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
@@ -42,7 +43,7 @@ export default function usePeerToPeer(roomId: any) {
     return pc;
   };
 
-  const cleanUp = () => {
+  const cleanUp = useCallback(() => {
     if (localStreamRef.current) {
       localStreamRef.current.getTracks().forEach((track: any) => track.stop());
       localStreamRef.current = null;
@@ -54,52 +55,63 @@ export default function usePeerToPeer(roomId: any) {
       peersRef.current.close();
       peersRef.current = null;
     }
-  };
+  }, []);
 
-  const switchCamera = useCallback(async () => {
-    try {
-      console.log("Switch Camera");
-      const newMode = cameraMode === "user" ? "environment" : "user";
-
-      const newVideo = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: newMode },
-        audio: false,
-      });
-
-      const newVideoTrack = newVideo.getVideoTracks()[0];
-      const oldVideoTrack = localStreamRef.current?.getVideoTracks()[0];
-
-      if (peersRef.current) {
-        const videoSender = peersRef.current
-          ?.getSenders()
-          .find((sender) => sender.track?.kind === "video");
-        if (videoSender) {
-          await videoSender.replaceTrack(newVideoTrack);
+  const switchCamera = useCallback(
+    asyncFunctionWrapper(
+      async () => {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoCameras = devices.filter((c) => c.kind == "videoinput");
+        if (videoCameras.length < 3) {
+          return;
         }
-      }
 
-      if (oldVideoTrack) {
-        oldVideoTrack.stop();
-        localStreamRef.current?.removeTrack(oldVideoTrack);
-      }
+        console.log("Switch Camera");
+        const newMode = cameraMode === "user" ? "environment" : "user";
+        const newVideo = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: newMode } },
+          audio: false,
+        });
 
-      if (newVideoTrack) {
-        localStreamRef.current?.addTrack(newVideoTrack);
-      }
+        const newVideoTrack = newVideo.getVideoTracks()[0];
+        const oldVideoTrack = localStreamRef.current?.getVideoTracks()[0];
 
-      if (localVideoRef.current) {
-        localVideoRef.current.srcObject = localStreamRef.current;
-      }
-      setCameraMode(newMode);
-    } catch (error) {
-      console.log("Failed To switch camera", error);
-    }
-  }, [cameraMode, videoCallModal.isVideo]);
+        if (peersRef.current) {
+          const videoSender = peersRef.current
+            ?.getSenders()
+            .find((sender) => sender.track?.kind === "video");
+          if (videoSender) {
+            await videoSender.replaceTrack(newVideoTrack);
+          }
+        }
+
+        if (oldVideoTrack) {
+          oldVideoTrack.stop();
+          localStreamRef.current?.removeTrack(oldVideoTrack);
+        }
+
+        if (newVideoTrack) {
+          localStreamRef.current?.addTrack(newVideoTrack);
+        }
+
+        if (localVideoRef.current) {
+          localVideoRef.current.srcObject = localStreamRef.current;
+        }
+        setCameraMode(newMode);
+      },
+      {
+        message: "Error while switching camera",
+      },
+    ),
+    [cameraMode, videoCallModal.isVideo],
+  );
 
   useEffect(() => {
     navigator.mediaDevices
       .getUserMedia({
-        video: videoCallModal.isVideo ? { facingMode: cameraMode } : false,
+        video: videoCallModal.isVideo
+          ? { facingMode: { ideal: cameraMode } }
+          : false,
         audio: videoCallModal.isAudio,
       })
       .then((stream) => {
@@ -167,15 +179,15 @@ export default function usePeerToPeer(roomId: any) {
     socket.on("CallRequest_Rejected", handleCallRejected);
 
     return () => {
+      cleanUp();
       socket.off("user_joined", handleUserJoined);
       socket.off("offer", handleOffer);
       socket.off("answer", handleAnswer);
       socket.off("iceCandidate", handleIceCandidate);
       socket.off("end_Call", handleEndCall);
       socket.off("CallRequest_Rejected", handleCallRejected);
-      cleanUp();
     };
-  }, [currentUser]);
+  }, [currentUser, cleanUp]);
 
   return {
     switchCamera,

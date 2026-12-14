@@ -5,6 +5,7 @@ import { useGetMessagesMutation } from "../redux/Chat/chatQuerySlice";
 import { decryptFile, decryptMessage, deriveSharedKey } from "../utils/End2End";
 import { isGroup } from "../utils/IsGroup";
 import axios from "axios";
+import { asyncFunctionWrapper } from "../utils/TryCatch";
 
 export default function useChatMessages(
   MessageSpaceRef: React.RefObject<HTMLDivElement | null>,
@@ -20,8 +21,8 @@ export default function useChatMessages(
 
   useEffect(() => {
     if (!selectedUser) return;
-    const fetch = async () => {
-      try {
+    const fetch = asyncFunctionWrapper(
+      async () => {
         const data = await getMessages({
           selectedUserId: selectedUser._id,
           skipMessages: skipMessages.current,
@@ -29,10 +30,12 @@ export default function useChatMessages(
         [];
         const messages = await decryptAllMessagesAndFiles(data);
         dispatch(setAllMessages(messages));
-      } catch (error) {
-        console.log("Failed to fetch recent messages: ", error);
-      }
-    };
+      },
+      {
+        message: "Failed to get recent Messages",
+      },
+    );
+
     fetch();
 
     return () => {
@@ -49,21 +52,23 @@ export default function useChatMessages(
     if (!messageSpaceDiv) return;
     messageSpaceDiv.scrollTop = messageSpaceDiv.scrollHeight;
 
-    const MoreRecentMessages = async () => {
-      loadingRef.current = true;
-      try {
+    const MoreRecentMessages = asyncFunctionWrapper(
+      async () => {
+        loadingRef.current = true;
         const data = await getMessages({
           selectedUserId: selectedUser._id,
           skipMessages: skipMessages.current,
         }).unwrap();
         const messages = await decryptAllMessagesAndFiles(data);
         dispatch(prependMessages(messages));
-      } catch (error) {
-        console.log(error);
-      } finally {
+      },
+      {
+        message: "Failed to get recent Messages",
+      },
+      () => {
         loadingRef.current = false;
-      }
-    };
+      },
+    );
 
     const windw = () => {
       if (
@@ -105,13 +110,19 @@ export default function useChatMessages(
             sharedSecret,
             encryptedMessage.iv,
           );
-          if(!decryptedMessage) {console.log("empty decrypted message"); return}
+          if (!decryptedMessage) {
+            console.log("empty decrypted message");
+            return;
+          }
           const decryptedMessageObject = {
             ...encryptedMessage,
             messageContent: decryptedMessage,
           };
 
-          const decryptedMessageAndFileObj = await decryptFileUrl(decryptedMessageObject);
+          const decryptedMessageAndFileObj = await decryptFileUrl(
+            decryptedMessageObject,
+            sharedSecret,
+          );
           return decryptedMessageAndFileObj;
         },
       );
@@ -121,22 +132,16 @@ export default function useChatMessages(
     return data;
   };
 
-  const decryptFileUrl = async (message: AllMessageType) => {
+  const decryptFileUrl = async (
+    message: AllMessageType,
+    sharedKey: CryptoKey,
+  ) => {
     if (!selectedUser) {
       console.log("Is a group");
       return;
     }
     if (isGroup(selectedUser) || !selectedUser.publicKey) {
-      console.log("Public Key Empty")
-      return;
-    }
-
-    const sharedKey: CryptoKey | null = await deriveSharedKey(
-      selectedUser.publicKey.publicKey,
-    );
-
-    if (!sharedKey) {
-      console.log("No Shared Key");
+      console.log("Public Key Empty");
       return;
     }
 

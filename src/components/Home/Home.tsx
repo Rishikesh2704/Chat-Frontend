@@ -1,6 +1,6 @@
 import "./Home.css";
 
-import { lazy, useState } from "react";
+import { lazy, useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMessage } from "@fortawesome/free-solid-svg-icons";
 
@@ -32,7 +32,16 @@ export default function Home() {
   const [isTyping, setIsTyping] = useState<any>({ id: "", isTyping: false });
 
   const { isError, isLoading, refetch } = useChatUsers();
-
+  useEffect(() => {
+    const handleBackBtn = () => {
+      window.history.pushState(null, '', window.location.href);
+    }
+    window.addEventListener('popstate', handleBackBtn)
+    return () => {
+      window.removeEventListener('popstate', handleBackBtn);
+    }
+  },[])
+  
   useChatSocket(setIsTyping);
 
   const handleCreateGroup = () => {

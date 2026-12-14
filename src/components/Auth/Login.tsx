@@ -42,7 +42,6 @@ export default function Login() {
       dispatch(setCurrentUser(user));
       navigate("/");
     } catch (err: any) {
-      console.log("Error while login: ", err.message === "wrong password");
       if (err.message === "wrong password") {
         const ele = document.getElementsByClassName(
           "Form_Password",

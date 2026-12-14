@@ -1,67 +1,79 @@
+import { asyncFunctionWrapper } from "./TryCatch";
+
 const DB_NAME = "Keys";
 const DB_VR = 1;
 
-export const generateUserKeyPairs = async () => {
-  const keyPair = await window.crypto.subtle.generateKey(
-    {
-      name: "ECDH",
-      namedCurve: "P-256",
-    },
-    true,
-    ["deriveKey", "deriveBits"],
-  );
+export const generateUserKeyPairs = asyncFunctionWrapper(
+  async () => {
+    const keyPair = await window.crypto.subtle.generateKey(
+      {
+        name: "ECDH",
+        namedCurve: "P-256",
+      },
+      true,
+      ["deriveKey", "deriveBits"],
+    );
 
-  const publicKeyBuffer = await crypto.subtle.exportKey(
-    "raw",
-    keyPair.publicKey,
-  );
-  const jwkPrivateKey = await window.crypto.subtle.exportKey(
-    "jwk",
-    keyPair.privateKey,
-  );
-  return {
-    publicKey: btoa(String.fromCharCode(...new Uint8Array(publicKeyBuffer))),
-    privateKey: jwkPrivateKey,
-    rawKeyPair: keyPair,
-  };
-};
+    const publicKeyBuffer = await crypto.subtle.exportKey(
+      "raw",
+      keyPair.publicKey,
+    );
+    const jwkPrivateKey = await window.crypto.subtle.exportKey(
+      "jwk",
+      keyPair.privateKey,
+    );
+    return {
+      publicKey: btoa(String.fromCharCode(...new Uint8Array(publicKeyBuffer))),
+      privateKey: jwkPrivateKey,
+      rawKeyPair: keyPair,
+    };
+  },
+  {
+    message: "Error while generating user key pairs",
+    defaultValue: {},
+  },
+);
 
-export const generateKeyFromPassword = async (
-  password: string,
-  salt: any = null,
-) => {
-  const encodedPassword = new TextEncoder().encode(password);
-  const passwordKey = await window.crypto.subtle.importKey(
-    "raw",
-    encodedPassword,
-    "PBKDF2",
-    false,
-    ["deriveKey"],
-  );
-  const newSalt = salt || window.crypto.getRandomValues(new Uint8Array(16));
-  const masterKey = await window.crypto.subtle.deriveKey(
-    {
-      name: "PBKDF2",
-      salt: newSalt,
-      iterations: 600000,
-      hash: "SHA-256",
-    },
-    passwordKey,
-    {
-      name: "AES-GCM",
-      length: 256,
-    },
-    true,
-    ["encrypt", "decrypt", "wrapKey", "unwrapKey"],
-  );
+export const generateKeyFromPassword = asyncFunctionWrapper(
+  async (password: string, salt: any = null) => {
+    const encodedPassword = new TextEncoder().encode(password);
+    const passwordKey = await window.crypto.subtle.importKey(
+      "raw",
+      encodedPassword,
+      "PBKDF2",
+      false,
+      ["deriveKey"],
+    );
+    const newSalt = salt || window.crypto.getRandomValues(new Uint8Array(16));
+    const masterKey = await window.crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: newSalt,
+        iterations: 600000,
+        hash: "SHA-256",
+      },
+      passwordKey,
+      {
+        name: "AES-GCM",
+        length: 256,
+      },
+      true,
+      ["encrypt", "decrypt", "wrapKey", "unwrapKey"],
+    );
 
-  return { masterKey: masterKey, salt: btoa(String.fromCharCode(...newSalt)) };
-};
+    return {
+      masterKey: masterKey,
+      salt: btoa(String.fromCharCode(...newSalt)),
+    };
+  },
+  {
+    message: "Error in generating key from password",
+    defaultValue: null,
+  },
+);
 
-export const deriveSharedKey = async (
-  recipientPublicKey: string,
-): Promise<CryptoKey | null> => {
-  try {
+export const deriveSharedKey = asyncFunctionWrapper(
+  async (recipientPublicKey: string): Promise<CryptoKey | null> => {
     const parsedPublicKey = Uint8Array.from(atob(recipientPublicKey), (c) =>
       c.charCodeAt(0),
     );
@@ -91,13 +103,14 @@ export const deriveSharedKey = async (
       ["encrypt", "decrypt"],
     );
     return derivedSecret;
-  } catch (error) {
-    console.log("Failed to derive shared secret:", error);
-    return null;
-  }
-};
+  },
+  {
+    message: "Error in deriving shared key",
+    defaultValue: null,
+  },
+);
 
-export const storePrivateKey = async (privateKey: CryptoKey) => {
+export const storePrivateKey = (privateKey: CryptoKey) => {
   const req = indexedDB.open(DB_NAME, DB_VR);
   req.onupgradeneeded = () => {
     const db = req.result;
@@ -120,7 +133,7 @@ export const storePrivateKey = async (privateKey: CryptoKey) => {
   };
 };
 
-export const getPrivateKey = async (): Promise<CryptoKey> => {
+export const getPrivateKey = (): Promise<CryptoKey> => {
   return new Promise((resolve, reject) => {
     const req = indexedDB.open(DB_NAME, DB_VR);
     req.onsuccess = (e: any) => {
@@ -138,7 +151,7 @@ export const getPrivateKey = async (): Promise<CryptoKey> => {
   });
 };
 
-export const encryptPrivateKey = async (
+export const encryptPrivateKey = asyncFunctionWrapper(async (
   jwkPrivateKey: JsonWebKey,
   masterKey: CryptoKey,
 ) => {
@@ -169,9 +182,12 @@ export const encryptPrivateKey = async (
     ),
     iv: btoa(String.fromCharCode(...new Uint8Array(iv))),
   };
-};
+},{
+  message: "Error in encrypting private key",
+  defaultValue:null,
+});
 
-export const decryptEncryptedPrivate = async (
+export const decryptEncryptedPrivate = asyncFunctionWrapper(async (
   encryptedPrivateKey: string,
   password: string,
   salt: string,
@@ -201,9 +217,12 @@ export const decryptEncryptedPrivate = async (
     ["deriveKey", "deriveBits"],
   );
   return decryptedPrivateKey;
-};
+}, {
+  message:"Error in decrypting encrypted private key", 
+  defaultValue:null
+});
 
-export const encryptMessage = async (
+export const encryptMessage = asyncFunctionWrapper(async (
   message: string,
   recipientPublicKey: string,
 ) => {
@@ -223,9 +242,15 @@ export const encryptMessage = async (
     encryptedMessage: btoa(String.fromCharCode(...new Uint8Array(encrypt))),
     iv: btoa(String.fromCharCode(...new Uint8Array(iv))),
   };
-};
+}, { 
+  message: "Error in encrypting message",
+  defaultValue: null
+});
 
-export const encryptFile = async (file: File, recipientPublicKey: string):Promise<Blob | null> => {
+export const encryptFile = asyncFunctionWrapper(async (
+  file: File,
+  recipientPublicKey: string,
+): Promise<Blob | null> => {
   let encodedMessage = new Uint8Array(await file.arrayBuffer());
   const sharedSecret = await deriveSharedKey(recipientPublicKey);
   if (!sharedSecret || !encodedMessage) return null;
@@ -240,15 +265,17 @@ export const encryptFile = async (file: File, recipientPublicKey: string):Promis
     type: "application/octet-stream",
   });
 
-  return encryptedBlob ;
-};
+  return encryptedBlob;
+},{
+  message: "Error in encrypting file", 
+  defaultValue:null
+} );
 
-export const decryptMessage = async (
+export const decryptMessage = asyncFunctionWrapper(async (
   message: string,
   sharedSecret: CryptoKey,
   iv: any,
 ) => {
-  try {
     let messageBinaryArray = Uint8Array.from(atob(message), (c) =>
       c.charCodeAt(0),
     );
@@ -267,13 +294,15 @@ export const decryptMessage = async (
 
     let decodedMessage = new TextDecoder().decode(decryptedMessage);
     return decodedMessage;
-  } catch (error) {
-    console.log("Failed To Decrypt Message: ", error);
-  }
-};
+}, {
+  message: "Error in decrypting message", 
+  defaultValue: null
+});
 
-export const decryptFile = async (fileBuffer: ArrayBuffer, sharedSecret: CryptoKey):Promise<string | null> => {
-  try {
+export const decryptFile = asyncFunctionWrapper(async (
+  fileBuffer: ArrayBuffer,
+  sharedSecret: CryptoKey,
+): Promise<string | null> => {
     if (!fileBuffer) throw new Error("Empty args");
     const iv = fileBuffer.slice(0, 12);
     const encryptedFile = fileBuffer.slice(12);
@@ -288,10 +317,9 @@ export const decryptFile = async (fileBuffer: ArrayBuffer, sharedSecret: CryptoK
     );
 
     const decryptedBlob = new Blob([decryptedFile]);
-    const imageUrl= URL.createObjectURL(decryptedBlob);
+    const imageUrl = URL.createObjectURL(decryptedBlob);
     return imageUrl;
-  } catch (error) {
-    console.log("Failed To Decrypt Message: ", error);
-    return null
-  }
-};
+},{
+  message: "Error in decrypting file", 
+  defaultValue:null,
+});

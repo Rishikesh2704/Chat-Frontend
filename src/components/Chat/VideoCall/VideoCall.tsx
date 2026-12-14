@@ -38,8 +38,8 @@ export default function VideoCallModal() {
     e: React.MouseEvent<HTMLDivElement, MouseEvent>,
   ) => {
     const element = e.target as HTMLDivElement;
-    cleanUp();
     if (element.classList.contains("VideoCallModal_Background")) {
+      cleanUp();
       dispatch(setVideoCallModal(false));
       document.getElementsByTagName("main")[0].style.alignItems = "center";
     }
