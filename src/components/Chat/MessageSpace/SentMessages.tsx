@@ -7,16 +7,16 @@ import { memo, useRef, useState } from "react";
 import { useOutsideElement } from "../../../hooks/useOutsideElement";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
-import { toast } from "react-toastify";
 
 type propsType = {
   messages: AllMessageType;
   groupMembers: Map<string, { username: string; profile: string }> | undefined;
   previousMessageTime: React.RefObject<string>;
   handleDeleteMessage: (message: AllMessageType) => void;
+  handleCopyMessage: (message:string) => void
 };
 export default memo(function SentMessages(props: propsType) {
-  const { messages, groupMembers, previousMessageTime, handleDeleteMessage } =
+  const { messages, groupMembers, previousMessageTime, handleDeleteMessage, handleCopyMessage } =
     props;
   const { currentUser } = useAppSelector((state) => state.auth);
   const { allMessages } = useAppSelector((state) => state.chat);
@@ -61,16 +61,7 @@ export default memo(function SentMessages(props: propsType) {
     options?.classList.add("DisplayOptions");
   };
 
-  const handleCopyMessage = async (message: string) => {
-    try {
-      await navigator.clipboard.writeText(message);
-      toast("Copied to clipboard", {
-        position: "bottom-center",
-      });
-    } catch (error) {
-      console.log("Failed to copy message: ", error);
-    }
-  };
+  
   return (
     <>
       <h2 className="Messages_Day">

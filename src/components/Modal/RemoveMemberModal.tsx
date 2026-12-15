@@ -3,6 +3,7 @@ import { useAppSelector } from "../../redux/hooks";
 import useGroupMembers from "../../hooks/useGroupMembers";
 import { useRemoveMemberMutation } from "../../redux/Group/groupQuerySlice";
 import { toast } from "react-toastify";
+import { asyncFunctionWrapper } from "../../utils/TryCatch";
 
 export const RemoveMemberModal = () => {
   const { selectedUser } = useAppSelector((state) => state.chat);
@@ -35,19 +36,10 @@ export const RemoveMemberModal = () => {
       selectedMember.style.backgroundColor = "#ff6a0d";
       setSelected((prev: any) => [...prev, userId]);
     }
-    console.log();
   };
 
-  const handleRemoveMember = async () => {
-    try {
-      // const response = await axios.put(
-      //   `${import.meta.env.VITE_API}/group/removeMember`,
-      //   {
-      //     groupId: selectedUser?._id,
-      //     memberId: selected,
-      //   },
-      // );
-
+  const handleRemoveMember = asyncFunctionWrapper(
+    async () => {
       const response = await toast.promise(
         removeMember({
           groupId: selectedUser?._id,
@@ -60,10 +52,9 @@ export const RemoveMemberModal = () => {
         },
       );
       console.log("Response : ", response);
-    } catch (error) {
-      console.log("Failed To Add Member: ", error);
-    }
-  };
+    },
+    { message: "Failed to add member" },
+  );
 
   return (
     <>

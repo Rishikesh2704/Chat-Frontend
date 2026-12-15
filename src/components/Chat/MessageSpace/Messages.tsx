@@ -13,6 +13,8 @@ import { isGroup } from "../../../utils/IsGroup";
 import type { EmojiClickData } from "emoji-picker-react";
 import { useDeleteMessagesMutation } from "../../../redux/Chat/chatQuerySlice";
 import { decryptMessage, deriveSharedKey } from "../../../utils/End2End";
+import { asyncFunctionWrapper } from "../../../utils/TryCatch";
+import { toast } from "react-toastify";
 
 type propsType = {
   lastMessageRef: React.RefObject<HTMLDivElement | null>;
@@ -47,8 +49,8 @@ export default memo(function Messages(props: propsType) {
 
   const [deleteMessageRequest] = useDeleteMessagesMutation();
 
-  const handleDeleteMessage = async (message: AllMessageType) => {
-    try {
+  const handleDeleteMessage = asyncFunctionWrapper(
+    async (message: AllMessageType) => {
       const groupOrPrivate = Object.hasOwn(message, "groupId")
         ? "group"
         : "messages";
@@ -60,7 +62,7 @@ export default memo(function Messages(props: propsType) {
       const decryptedConversation = await decryptConversationObject(
         response.conversation,
       );
-      if(!decryptedConversation) return;
+      if (!decryptedConversation) return;
       dispatch(
         updateUserConversation({
           conversation: decryptedConversation,
@@ -68,10 +70,11 @@ export default memo(function Messages(props: propsType) {
         }),
       );
       dispatch(deleteMessage(message));
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    },
+    {
+      message: "Error in deleting message",
+    },
+  );
 
   const reactToMessage = (messageId: string, emojiObject: EmojiClickData) => {
     if (socket) {
@@ -114,7 +117,7 @@ export default memo(function Messages(props: propsType) {
   const decryptConversationObject = async (Conversation: Conversation) => {
     if (!Conversation) {
       console.log("Conversation is undefined");
-      return ;
+      return;
     }
     if (!selectedUser) return;
     if (isGroup(selectedUser) || !selectedUser.publicKey) return;
@@ -139,6 +142,18 @@ export default memo(function Messages(props: propsType) {
     return updatedConversation;
   };
 
+  const handleCopyMessage = asyncFunctionWrapper(
+    async (message: string) => {
+      await navigator.clipboard.writeText(message);
+      toast("Copied to clipboard", {
+        position: "bottom-center",
+      });
+    },
+    {
+      message: "Failed to copy message",
+    },
+  );
+
   return (
     <>
       {isLoading && <div className="MessagesLoader blackloader"></div>}
@@ -153,6 +168,7 @@ export default memo(function Messages(props: propsType) {
               groupMembers={groupMembers}
               reactToMessage={reactToMessage}
               handleDeleteReaction={handleDeleteReaction}
+              handleCopyMessage={handleCopyMessage}
             />
           );
         } else {
@@ -163,6 +179,7 @@ export default memo(function Messages(props: propsType) {
               groupMembers={groupMembers}
               previousMessageTime={previousMessageTime}
               handleDeleteMessage={handleDeleteMessage}
+              handleCopyMessage={handleCopyMessage}
             />
           );
         }

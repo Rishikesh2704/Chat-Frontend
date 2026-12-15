@@ -40,17 +40,17 @@ export default function SignUp() {
 
       const { publicKey, privateKey, rawKeyPair } =
         await generateUserKeyPairs();
-      await storePrivateKey(rawKeyPair.privateKey);
+      storePrivateKey(rawKeyPair.privateKey);
       const { encryptedPrivateKey, iv } = await encryptPrivateKey(
         privateKey,
         masterKey,
       );
-    
+
       const response = await signup({
-        email: email ,
-        username: username ,
-        password: password ,
-        publicKey:publicKey,
+        email: email,
+        username: username,
+        password: password,
+        publicKey: publicKey,
         encryptedPrivateKey,
         salt,
         iv,

@@ -32,16 +32,7 @@ export default function Home() {
   const [isTyping, setIsTyping] = useState<any>({ id: "", isTyping: false });
 
   const { isError, isLoading, refetch } = useChatUsers();
-  useEffect(() => {
-    const handleBackBtn = () => {
-      window.history.pushState(null, '', window.location.href);
-    }
-    window.addEventListener('popstate', handleBackBtn)
-    return () => {
-      window.removeEventListener('popstate', handleBackBtn);
-    }
-  },[])
-  
+ 
   useChatSocket(setIsTyping);
 
   const handleCreateGroup = () => {

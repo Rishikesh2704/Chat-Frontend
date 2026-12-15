@@ -4,6 +4,7 @@ import { useAppSelector } from "../../redux/hooks";
 import { useSearchMutation } from "../../redux/Modal/modalQuerySlice";
 import { useAddMemberMutation } from "../../redux/Group/groupQuerySlice";
 import { toast } from "react-toastify";
+import { asyncFunctionWrapper } from "../../utils/TryCatch";
 
 export const AddMembersModal = () => {
   const { selectedUser } = useAppSelector((state) => state.chat);
@@ -23,18 +24,17 @@ export const AddMembersModal = () => {
 
   useEffect(() => {
     if (!searchQuery) return;
-    const fetch = async () => {
-      try {
-        const request = await toast.promise(search(searchQuery).unwrap(),{
-          pending:"Adding Member",
-          success:'Added Member',
-          error:"Failed to add Member"
+    const fetch = asyncFunctionWrapper(
+      async () => {
+        const request = await toast.promise(search(searchQuery).unwrap(), {
+          pending: "Adding Member",
+          success: "Added Member",
+          error: "Failed to add Member",
         });
         setSearchResults(request.users);
-      } catch (error) {
-        console.log("Failed fetch user: ", error);
-      }
-    };
+      },
+      { message: "Failed fetch user" },
+    );
     fetch();
   }, [searchQuery]);
 
@@ -60,18 +60,16 @@ export const AddMembersModal = () => {
     console.log();
   };
 
-  const handleAddMember = async () => {
-    const selectedIds = selected.map((u) => u._id);
-    try {
+  const handleAddMember = asyncFunctionWrapper(
+    async () => {
+      const selectedIds = selected.map((u) => u._id);
       const response = addMember({
         groupId: selectedUser?._id,
         members: selectedIds,
       }).unwrap();
-      console.log("Response : ", response);
-    } catch (error) {
-      console.log("Failed To Add Member: ", error);
-    }
-  };
+    },
+    { message: "Failed To Add Member" },
+  );
 
   return (
     <>

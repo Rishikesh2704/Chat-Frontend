@@ -1,6 +1,6 @@
 type errorHandler = {
   message: string;
-  onError?: () => void;
+  onError?: (error:any) => void;
   defaultValue?: any;
 };
 
@@ -14,8 +14,8 @@ export const asyncFunctionWrapper = (
       return await CustomFn(...args);
     } catch (error) {
       console.log(`${errorHandler.message}: `, error);
-      errorHandler.onError?.();
-      return errorHandler?.defaultValue;
+      errorHandler.onError?.(error);
+      return errorHandler?.defaultValue || error;
     }finally{
         finallyFn?.();
     }

@@ -8,6 +8,7 @@ import useMessagesSeen from "../../hooks/useMessagesSeen";
 import { useAppSelector } from "../../redux/hooks";
 import MessageHeader from "./ChatHeader/MessageHeader";
 import MessageForm from "./MessageForm/MessageForm";
+import { useMobileBackButton } from "../../hooks/usemobileBackButton";
 
 const Messages = lazy(() => import("./MessageSpace/Messages"));
 
@@ -31,9 +32,13 @@ export default function MessageSpace(props: MessageSpaceProps) {
     scrollPosRef,
     setIsTop,
   );
-
+  console.log("Selected User: ", selectedUser)
   useMessagesSeen(lastMessageRef);
-  
+  useMobileBackButton(true, () => {
+    const mobileChatSpace = document.querySelector(".Chat_Space");
+    mobileChatSpace?.classList.remove("mobileChat");
+  });
+
   const groupMembers = useGroupMembers();
 
   useLayoutEffect(() => {
@@ -52,7 +57,6 @@ export default function MessageSpace(props: MessageSpaceProps) {
     setIsTop(false);
   }, [allMessages, selectedUser]);
 
-
   if (isError) {
     throw isError;
   }
@@ -62,13 +66,12 @@ export default function MessageSpace(props: MessageSpaceProps) {
 
       <div className="chat_messages">
         <div className="Messages" ref={MessageSpaceRef}>
-            <Messages
-              lastMessageRef={lastMessageRef}
-              groupMembers={groupMembers}
-              isLoading={isLoading}
-              isError={isError}
-            />
-          
+          <Messages
+            lastMessageRef={lastMessageRef}
+            groupMembers={groupMembers}
+            isLoading={isLoading}
+            isError={isError}
+          />
 
           {isTyping.isTyping && (
             <div className="Typing_Wrapper">

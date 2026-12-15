@@ -25,6 +25,7 @@ import {
   encryptFile,
   encryptMessage,
 } from "../../../utils/End2End";
+import { asyncFunctionWrapper } from "../../../utils/TryCatch";
 
 type propsType = {
   message: string | undefined;
@@ -33,7 +34,7 @@ type propsType = {
 
 type FileType = {
   name: string;
-  originalFile:string,
+  originalFile: string;
   blob: Blob;
   type: string;
   size: string;
@@ -108,7 +109,7 @@ export default function MessageForm(props: propsType) {
       : "";
     const form = new FormData();
 
-    form.append("fileBlob", file?.blob || "" );
+    form.append("fileBlob", file?.blob || "");
     form.append("fileType", file?.type || "");
     form.append("fileName", file?.name || "");
     form.append("fileSize", file?.size || "");
@@ -156,29 +157,31 @@ export default function MessageForm(props: propsType) {
         }
         const fileObj = {
           name: File.name,
-          originalFile:preview,
+          originalFile: preview,
           blob: encryptedFile,
           type: File.type,
           size: File.size.toString(),
         };
         setFile(fileObj);
       }
-
     }
   };
 
-  const sendMessage = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (message == undefined) return;
-    const messageSpaceDiv = document.getElementsByClassName("Messages")[0];
-    let encryptedData;
-    if (!isGroup(selectedUser) && selectedUser.publicKey) {
-      encryptedData = await encryptMessage(
-        message,
-        selectedUser.publicKey?.publicKey,
-      );
-    }
-    try {
+  const sendMessage = asyncFunctionWrapper(
+    async (e: React.SubmitEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      if (message == undefined) return;
+
+      let encryptedData;
+      const messageSpaceDiv = document.getElementsByClassName("Messages")[0];
+
+      if (!isGroup(selectedUser) && selectedUser.publicKey) {
+        encryptedData = await encryptMessage(
+          message,
+          selectedUser.publicKey?.publicKey,
+        );
+      }
+
       const messageRequest = !isGroup(selectedUser)
         ? await messageFriendRequest(
             onlineUsers,
@@ -208,14 +211,16 @@ export default function MessageForm(props: propsType) {
             currentUser,
           }),
         );
+
       const newMessageObject = {
         ...messageRequest.newMessage,
         messageContent: message,
-        file:{
+        file: {
           ...messageRequest.file,
-          url:file?.originalFile
-        }
+          url: file?.originalFile,
+        },
       };
+
       dispatch(addNewMessage(newMessageObject));
 
       setMessage("");
@@ -226,20 +231,19 @@ export default function MessageForm(props: propsType) {
 
       setFile(null);
       setPreview("");
-    } catch (error: any) {
-      console.log("Failed to send message: ", error);
-    }
-  };
+    },
+    {
+      message: "Failed to send message",
+    },
+  );
 
-  const decryptConversationObject = async (
-    Conversation: Conversation,
-  ) => {
+  const decryptConversationObject = async (Conversation: Conversation) => {
     if (!Conversation) {
       console.log("Conversation is undefined");
       return null;
     }
-    if(isGroup(selectedUser) ||  !selectedUser.publicKey) return;
-    const publicKey = selectedUser.publicKey.publicKey
+    if (isGroup(selectedUser) || !selectedUser.publicKey) return;
+    const publicKey = selectedUser.publicKey.publicKey;
     const sharedKey = await deriveSharedKey(publicKey);
     if (!sharedKey) return;
     const { lastMessage } = Conversation;
@@ -248,7 +252,7 @@ export default function MessageForm(props: propsType) {
       sharedKey,
       lastMessage.messageIv,
     );
-    
+    if (!decryptedMessage) return;
     const updatedLastMessage = {
       ...lastMessage,
       message: decryptedMessage || "",
@@ -346,7 +350,7 @@ export default function MessageForm(props: propsType) {
         </button>
 
         {preview && (
-          <div className="Preview_Wrapper slideInAnimation" >
+          <div className="Preview_Wrapper slideInAnimation">
             <div className="Preview">
               <img
                 className="Preview_Img"
@@ -359,8 +363,12 @@ export default function MessageForm(props: propsType) {
                 className="Cancel_Button"
                 type="button"
                 onClick={(e) => {
-                  e.currentTarget.parentElement?.parentElement?.classList.add('slideOutAnimation')
-                  e.currentTarget.parentElement?.parentElement?.classList.remove('slideInAnimation')
+                  e.currentTarget.parentElement?.parentElement?.classList.add(
+                    "slideOutAnimation",
+                  );
+                  e.currentTarget.parentElement?.parentElement?.classList.remove(
+                    "slideInAnimation",
+                  );
                   setTimeout(() => setPreview(""), 250);
                   setFile(null);
                 }}

@@ -21,6 +21,8 @@ import { toast } from "react-toastify";
 import { useLogoutMutation } from "../../redux/Auth/authQuerySlice";
 import { useNavigate } from "react-router";
 import { useUser } from "../../lib/context";
+import { asyncFunctionWrapper } from "../../utils/TryCatch";
+import { useMobileBackButton } from "../../hooks/usemobileBackButton";
 
 function toLocaleTime(time: string) {
   const date = new Date(time);
@@ -41,35 +43,35 @@ export default function Account() {
   const [setProfile] = useSetProfileMutation();
   const [logout] = useLogoutMutation();
 
+  useMobileBackButton(true, () => {
+    dispatch(setShowDetails({ currentUser: true, state: false }));
+  });
+
   const navigate = useNavigate();
 
-  const handleUpdateProfile = (
-    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-  ) => {
-    e.preventDefault();
-    try {
-      const uploadProfile = async () => {
-        const form = new FormData();
+  const handleUpdateProfile = asyncFunctionWrapper(
+    async (e: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+      e.preventDefault();
+      const form = new FormData();
 
-        if (file) form.append("profile", file);
-        current_user && form.append("oldProfile", current_user.profile);
+      if (file) form.append("profile", file);
 
-        const response = await toast.promise(setProfile(form).unwrap(), {
-          pending: "Updating Profile",
-          success: "Updated Profile",
-          error: "Failed to Update Profile",
-        });
-        console.log("Response: ", response);
-        dispatch(setCurrentUser(response.user));
-        const stringUser = JSON.stringify(response.user);
-        localStorage.setItem("Current_User", stringUser);
-      };
-      uploadProfile();
+      current_user && form.append("oldProfile", current_user.profile);
+
+      const response = await toast.promise(setProfile(form).unwrap(), {
+        pending: "Updating Profile",
+        success: "Updated Profile",
+        error: "Failed to Update Profile",
+      });
+
+      console.log("Response: ", response);
+      dispatch(setCurrentUser(response.user));
+      const stringUser = JSON.stringify(response.user);
+      localStorage.setItem("Current_User", stringUser);
       setPreview("");
-    } catch (error) {
-      console.log("Error", error);
-    }
-  };
+    },
+    { message: "Error while updating profile" },
+  );
 
   const handleUploadFile = (
     e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>,
@@ -81,17 +83,16 @@ export default function Account() {
     }
   };
 
-  const handleLogOut = async () => {
-    try {
+  const handleLogOut = asyncFunctionWrapper(
+    async () => {
       await logout().unwrap();
       dispatch(setShowDetails({ currentUser: true, state: false }));
       dispatch(removeCurrentUser());
       socket && socket.disconnect();
       navigate("/authentication/login");
-    } catch (error) {
-      console.log("Failed to logout: ", error);
-    }
-  };
+    },
+    { message: "Failed to logout" },
+  );
 
   return (
     <main className="Account">

@@ -11,6 +11,7 @@ import { removeCurrentUser } from "../../redux/Auth/AuthSlice";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { setShowDetails } from "../../redux/Chat/ChatSlice";
 import { useLogoutMutation } from "../../redux/Auth/authQuerySlice";
+import { asyncFunctionWrapper } from "../../utils/TryCatch";
 
 export default function Navbar() {
   const { socket } = useUser();
@@ -30,17 +31,16 @@ export default function Navbar() {
 
   const [logout] = useLogoutMutation();
 
-  const handleLogOut = async () => {
-    try {
+  const handleLogOut = asyncFunctionWrapper(
+    async () => {
       await logout().unwrap();
       dispatch(setShowDetails({ currentUser: true, state: false }));
       dispatch(removeCurrentUser());
       socket && socket.disconnect();
       navigate("/authentication/login");
-    } catch (error) {
-      console.log("Failed to logout: ", error);
-    }
-  };
+    },
+    { message: "Failed to logout" },
+  );
   return (
     <nav>
       <h1 className="App_Symbol">Convo</h1>

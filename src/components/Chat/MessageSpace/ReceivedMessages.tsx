@@ -10,7 +10,6 @@ import { useOutsideElement } from "../../../hooks/useOutsideElement";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFaceGrin } from "@fortawesome/free-regular-svg-icons";
 import { faEllipsisVertical } from "@fortawesome/free-solid-svg-icons";
-import { toast } from "react-toastify";
 
 type propsType = {
   messages: AllMessageType;
@@ -22,6 +21,7 @@ type propsType = {
     e: React.MouseEvent<HTMLParagraphElement, MouseEvent>,
     messageId: string,
   ) => void;
+  handleCopyMessage: (message:string) => void;
 };
 export default memo(function ReceivedMessages(props: propsType) {
   const {
@@ -31,6 +31,7 @@ export default memo(function ReceivedMessages(props: propsType) {
     groupMembers,
     reactToMessage,
     handleDeleteReaction,
+    handleCopyMessage,
   } = props;
 
   const { currentUser } = useAppSelector((state) => state.auth);
@@ -99,18 +100,6 @@ export default memo(function ReceivedMessages(props: propsType) {
     options?.classList.add("DisplayOptions");
   };
 
-  const handleCopyMessage = async (message: string) => {
-    try {
-      await navigator.clipboard.writeText(message);
-      toast("Copied to clipboard", {
-        position: "bottom-center",
-      });
-    } catch (error) {
-      console.log("Failed to copy message: ", error);
-    }
-  };
-
- 
   return (
     <div className="ReceivedDiv" key={messages._id}>
       <h2 className="Messages_Day">

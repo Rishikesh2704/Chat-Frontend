@@ -9,6 +9,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCamera, faUser, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { useAppDispatch } from "../../redux/hooks";
 import { setViewModal } from "../../redux/Modal/ModalSlice";
+import { asyncFunctionWrapper } from "../../utils/TryCatch";
 
 export const CreateGroupModal = () => {
   const [preview, setPreview] = useState<string>("");
@@ -26,14 +27,17 @@ export const CreateGroupModal = () => {
 
   useEffect(() => {
     if (!searchQuery) return;
-    const fetch = async () => {
-      try {
-        const request = await search(searchQuery).unwrap();
-        setSearchResults(request.users);
-      } catch (error) {
-        console.log("Failed fetch user: ", error);
-      }
-    };
+    const fetch = asyncFunctionWrapper(
+      async () => {
+        try {
+          const request = await search(searchQuery).unwrap();
+          setSearchResults(request.users);
+        } catch (error) {
+          console.log("Failed fetch user: ", error);
+        }
+      },
+      { message: "Failed fetch user" },
+    );
     fetch();
   }, [searchQuery]);
 
@@ -68,8 +72,8 @@ export const CreateGroupModal = () => {
     }
   };
 
-  const handleCreateGroup = async () => {
-    try {
+  const handleCreateGroup = asyncFunctionWrapper(
+    async () => {
       const userId = JSON.parse(
         localStorage.getItem("Current_User") as string,
       )._id;
@@ -78,17 +82,16 @@ export const CreateGroupModal = () => {
         members: selected,
         admin: userId,
       };
-      console.log("Selected ", selected);
       const request = await toast.promise(createGroup(group).unwrap(), {
         pending: "Creating Group",
         success: "Created Group",
         error: "Failed to create Group",
       });
-      console.log("Request", request);
-    } catch (error) {
-      console.log(error);
-    }
-  };
+    },
+    { message: "Failed to creaet group" },
+  );
+
+  
   return (
     <div className="Group_Wrapper">
       <div
@@ -98,7 +101,7 @@ export const CreateGroupModal = () => {
       >
         <FontAwesomeIcon icon={faXmark} className="Close_Icon" />
       </div>
-      
+
       <div className="Group_Details">
         <div className="Group_nameProfileWrapper">
           <div className="Group_Profile">

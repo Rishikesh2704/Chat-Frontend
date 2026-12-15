@@ -1,44 +1,64 @@
 import type { BaseQueryFn } from "@reduxjs/toolkit/query";
 import axios, { type AxiosRequestConfig } from "axios";
+import { toast } from "react-toastify";
 
 const axiosInstance = axios.create({
   baseURL: `${import.meta.env.VITE_API}`,
   withCredentials: true,
 });
 
-let fetchingRefresh:any = null
+let fetchingRefresh: any = null;
 let refreshDelay = 3000;
 let refreshedAt = 0;
+
+const MAX_RETRIES = 3;
 export async function getRefreshToken() {
-  if(fetchingRefresh) return fetchingRefresh;
-  if(Date.now() - refreshedAt < refreshDelay){
-    return ;
+  if (fetchingRefresh) return fetchingRefresh;
+  if (Date.now() - refreshedAt < refreshDelay) {
+    return;
   }
-  fetchingRefresh =axios.get(`${import.meta.env.VITE_API}/auth/refresh`, {
+  fetchingRefresh = axios
+    .get(`${import.meta.env.VITE_API}/auth/refresh`, {
       withCredentials: true,
-    }).then(() => {refreshedAt = Date.now()}).finally(() => fetchingRefresh = null)
-    return fetchingRefresh;
+    })
+    .then(() => {
+      refreshedAt = Date.now();
+    })
+    .finally(() => (fetchingRefresh = null));
+  return fetchingRefresh;
 }
 
 axiosInstance.interceptors.response.use(
   async (response) => response,
   async (error) => {
+    console.log("Request Error: ", error);
     const originalRequest = error.config;
-    if (!originalRequest) return error;
-    if (error.response.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-      try {
-        // await axios.get(`${originalRequest.baseURL}/auth/refresh`, {
-        //   withCredentials: true,
-        // });
-        await getRefreshToken();
-        return axiosInstance(originalRequest);
-      } catch (err: any) {
-        console.log(err.response);
-        return Promise.reject(err);
-      }
+    originalRequest.retryCount = originalRequest.retryCount ?? 0;
+
+    if (!originalRequest) {
+      return Promise.reject(error);
     }
-    return Promise.reject(error);
+
+    if (originalRequest.retryCount > 0) {
+      toast(`Error, Retrying request-Retried: ${originalRequest.retryCount}`, {
+        position: "bottom-right",
+      });
+    }
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      originalRequest._retry = true;
+      await getRefreshToken();
+      return axiosInstance(originalRequest);
+    }
+
+    if (originalRequest.retryCount >= MAX_RETRIES) {
+      return Promise.reject(error);
+    }
+    originalRequest.retryCount += 1;
+
+    const delay = 1000 * 2 ** originalRequest.retryCount;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    return axiosInstance(originalRequest);
   },
 );
 
@@ -56,8 +76,8 @@ export const axiosBaseQuery =
         data: result?.data,
       };
     } catch (error: any) {
-      console.log("Redux-Api error:", error.response.data)
-      return { error: error.response.data };
+      console.log("Redux-Api error:", error.response?.data);
+      return { error: error.response?.data };
     }
   };
 

@@ -23,6 +23,7 @@ import { useOutsideElement } from "../../../hooks/useOutsideElement";
 import { isGroup } from "../../../utils/IsGroup";
 import { useUser } from "../../../lib/context";
 import { useCallMutation } from "../../../redux/Modal/modalQuerySlice";
+import { asyncFunctionWrapper } from "../../../utils/TryCatch";
 
 export default function MessageHeader() {
   const { currentUser } = useAppSelector((state) => state.auth);
@@ -47,12 +48,12 @@ export default function MessageHeader() {
 
   useOutsideElement(optionsRef, closeOptions);
 
-  const handleAddMember = async () => {
+  const handleAddMember = () => {
     dispatch(setModalType("addMember"));
     dispatch(setViewModal(true));
   };
 
-  const handleRemoveMember = async () => {
+  const handleRemoveMember = () => {
     dispatch(setModalType("removeMember"));
     dispatch(setViewModal(true));
   };
@@ -63,6 +64,7 @@ export default function MessageHeader() {
     optionsRef.current = e.target;
     setShowOptions((prev) => !prev);
   };
+  
   const handleMobileBackBtn = () => {
     const chatSpace = document.querySelector(".Chat_Space");
     chatSpace?.classList.remove("mobileChat");
@@ -70,8 +72,8 @@ export default function MessageHeader() {
     console.log("Clicked Back Button");
   };
 
-  const handleVideoModal = async () => {
-    try {
+  const handleVideoModal = asyncFunctionWrapper(
+    async () => {
       const {
         data: { callId },
       } = await makeCall({
@@ -94,15 +96,16 @@ export default function MessageHeader() {
         callId,
         callType: "video",
       });
-    } catch (error) {
-      console.log("audio Call error", error);
-    }
 
-    dispatch(setVideoCallModal(true));
-  };
+      dispatch(setVideoCallModal(true));
+    },
+    {
+      message: "Video Call error",
+    },
+  );
 
-  const handleAudioCall = async () => {
-    try {
+  const handleAudioCall = asyncFunctionWrapper(
+    async () => {
       const {
         data: { callId },
       } = await makeCall({
@@ -124,16 +127,18 @@ export default function MessageHeader() {
         callId,
         callType: "audio",
       });
-    } catch (error) {
-      console.log("audio Call error", error);
-    }
-    const call = {
-      view: true,
-      isAudio: true,
-      isVideo: false,
-    };
-    dispatch(setVideoCallModal(call));
-  };
+
+      const call = {
+        view: true,
+        isAudio: true,
+        isVideo: false,
+      };
+      dispatch(setVideoCallModal(call));
+    },
+    {
+      message: "Audio Call error",
+    },
+  );
 
   return (
     <div className="Chat_header">

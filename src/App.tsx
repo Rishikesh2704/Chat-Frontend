@@ -3,7 +3,6 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 import ProtectedRoute from "./lib/protectedRoute.tsx";
 import { lazy } from "react";
 
-
 const Home = lazy(() => import("./components/Home/Home.tsx"));
 const Login = lazy(() => import("./components/Auth/Login.tsx"));
 const SignUp = lazy(() => import("./components/Auth/SignUp.tsx"));
@@ -27,15 +26,24 @@ function App() {
     },
     {
       path: "/authentication/signUp",
-      element: <><SignUp />  </>,
+      element: (
+        <>
+          <SignUp />{" "}
+        </>
+      ),
     },
     {
       path: "/authentication/login",
-      element:<> <Login /> </>,
+      element: (
+        <>
+          {" "}
+          <Login />{" "}
+        </>
+      ),
     },
   ]);
 
-  
+
   return (
     <main>
       <RouterProvider router={routes} />

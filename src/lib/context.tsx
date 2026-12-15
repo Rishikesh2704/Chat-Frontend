@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from "react";
 import { io, Socket } from "socket.io-client";
 import { useAppSelector } from "../redux/hooks";
 import { getRefreshToken } from "./axios";
+import { asyncFunctionWrapper } from "../utils/TryCatch";
 
 type UserContextType = {
   socket: any;
@@ -36,21 +37,26 @@ export const User = ({ children }: { children: React.ReactNode }) => {
       newSocket.emit("connected");
     });
 
-    newSocket.on("connect_error", async (err) => {
-      console.log("Socket-Error: ", err);
-      if (isRefreshing) return;
-      newSocket.disconnect();
-      try {
-        if (err.message === "Unauthorized") {
-          isRefreshing = true;
-          await getRefreshToken();
-          newSocket.connect();
-        }
-      } catch (err) {
-        console.log("Socket re-connection error: ", err);
-        isRefreshing = false;
-      }
-    });
+    newSocket.on(
+      "connect_error",
+      asyncFunctionWrapper(
+        async (err: any) => {
+          if (isRefreshing) return;
+          newSocket.disconnect();
+          if (err.message === "Unauthorized") {
+            isRefreshing = true;
+            await getRefreshToken();
+            newSocket.connect();
+          }
+        },
+        {
+          message: "Socket re-connection error: ",
+          onError: () => {
+            isRefreshing = false;
+          },
+        },
+      ),
+    );
 
     return () => {
       console.log("Disconnection socket");

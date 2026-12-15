@@ -21,7 +21,13 @@ async function getUserPublicKey(userId: string) {
   }
 }
 
-export default memo(function Friends({error, isLoading}:{error:boolean, isLoading:any}) {
+export default memo(function Friends({
+  error,
+  isLoading,
+}: {
+  error: boolean;
+  isLoading: any;
+}) {
   const { users, selectedUser, onlineUsers } = useAppSelector(
     (state) => state.chat,
   );
@@ -56,30 +62,28 @@ export default memo(function Friends({error, isLoading}:{error:boolean, isLoadin
           element.classList.remove("selectedUser");
       });
     }
+
     e.currentTarget.classList.add("selectedUser");
     mobileChatSpace?.classList.add("mobileChat");
+
     const publicKey = await getUserPublicKey(user._id);
-    const derivedSecret = await deriveSharedKey(publicKey.publicKey);
-    if(!derivedSecret) return;
     const newUser = {
       ...user,
       publicKey,
-      sharedSecret:JSON.stringify(derivedSecret),
     };
     dispatch(setSelectedUser(newUser));
     dispatch(setAllMessages([]));
   };
-
-  if(error){
-    throw error
+  if (error) {
+    throw error;
   }
 
-  if(isLoading){
+  if (isLoading) {
     return (
-         <div className="Chat_Friends">
-          <div className="blackloader"></div>
-         </div>
-    )
+      <div className="Chat_Friends">
+        <div className="blackloader"></div>
+      </div>
+    );
   }
 
   return (
@@ -93,16 +97,17 @@ export default memo(function Friends({error, isLoading}:{error:boolean, isLoadin
           >
             <figure>
               <div className="profile_picture">
-              {user.profile ?(  <img
-                  height={37}
-                  width={37}
-                  src={user.profile}
-                  loading="lazy"
-                  alt=""
-                />):(
-                  <FontAwesomeIcon id="profile_icon" icon={faUser}/>
-                )
-                }
+                {user.profile ? (
+                  <img
+                    height={37}
+                    width={37}
+                    src={user.profile}
+                    loading="lazy"
+                    alt=""
+                  />
+                ) : (
+                  <FontAwesomeIcon id="profile_icon" icon={faUser} />
+                )}
               </div>
               <div
                 className={`${onlineUsersIds.includes(user?._id) ? "online" : ""}`}
@@ -140,4 +145,4 @@ export default memo(function Friends({error, isLoading}:{error:boolean, isLoadin
       })}
     </div>
   );
-})
+});
