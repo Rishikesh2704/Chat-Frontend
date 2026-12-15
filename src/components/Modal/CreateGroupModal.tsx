@@ -82,7 +82,7 @@ export const CreateGroupModal = () => {
         members: selected,
         admin: userId,
       };
-      const request = await toast.promise(createGroup(group).unwrap(), {
+      await toast.promise(createGroup(group).unwrap(), {
         pending: "Creating Group",
         success: "Created Group",
         error: "Failed to create Group",
@@ -91,7 +91,6 @@ export const CreateGroupModal = () => {
     { message: "Failed to creaet group" },
   );
 
-  
   return (
     <div className="Group_Wrapper">
       <div

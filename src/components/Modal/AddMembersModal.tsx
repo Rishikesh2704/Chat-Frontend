@@ -63,7 +63,7 @@ export const AddMembersModal = () => {
   const handleAddMember = asyncFunctionWrapper(
     async () => {
       const selectedIds = selected.map((u) => u._id);
-      const response = addMember({
+      addMember({
         groupId: selectedUser?._id,
         members: selectedIds,
       }).unwrap();

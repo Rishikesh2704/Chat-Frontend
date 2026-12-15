@@ -6,7 +6,6 @@ import { setAllMessages, setSelectedUser } from "../../../redux/Chat/ChatSlice";
 
 import { toLocaleTime } from "../../../utils/MessagesTime";
 import axiosInstance from "../../../lib/axios";
-import { deriveSharedKey } from "../../../utils/End2End";
 import { faUser } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 // import { generateSharedKey, storeSharedKey } from "../../../utils/End2End";

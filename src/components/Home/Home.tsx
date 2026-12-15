@@ -1,6 +1,6 @@
 import "./Home.css";
 
-import { lazy, useEffect, useState } from "react";
+import { lazy, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faMessage } from "@fortawesome/free-solid-svg-icons";
 
