@@ -32,7 +32,6 @@ export default function MessageSpace(props: MessageSpaceProps) {
     scrollPosRef,
     setIsTop,
   );
-  console.log("Selected User: ", selectedUser)
   useMessagesSeen(lastMessageRef);
   useMobileBackButton(true, () => {
     const mobileChatSpace = document.querySelector(".Chat_Space");
