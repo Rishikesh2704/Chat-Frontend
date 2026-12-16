@@ -120,7 +120,7 @@ export default memo(function Friends({
                 </p>
               </div>
               <div id="Last_message">
-                <p className={`${user.messagesCount !== 0 ? "Unseen" : ""}`}>
+                <p className={`${user.messagesCount !== 0 ? "Unseen" : "lastMessageText"}`}>
                   {user.lastMessage &&
                     user?.lastMessage?.senderId === currentUser?._id &&
                     "You :"}

@@ -61,7 +61,6 @@ export default memo(function SentMessages(props: propsType) {
     options?.classList.add("DisplayOptions");
   };
 
-  
   return (
     <>
       <h2 className="Messages_Day">
@@ -102,7 +101,8 @@ export default memo(function SentMessages(props: propsType) {
         <div className="SentMessages_All">
           <p className="sentTime time">{toLocaleTime(messages.createdAt)}</p>
           <div className="SentText_Wrapper">
-            {messages.messageContent === 'text/image' &&  (
+            
+            {messages.messageType === 'text/image' &&  (
               <div className="messageimg_wrapper">
                 <img
                   className="message_img"

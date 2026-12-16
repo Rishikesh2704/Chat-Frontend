@@ -24,10 +24,7 @@ export const authApi = createApi({
       }),
     }),
 
-    login: build.mutation<
-      any,
-      { email: string ; password: string  }
-    >({
+    login: build.mutation<any, { email: string; password: string }>({
       query: (userCreds) => ({
         url: "/auth/login",
         method: "POST",

@@ -4,7 +4,7 @@ export default function ToastWrapper() {
 
   return (
     <ToastContainer
-      toastClassName={'Success_Toast'}
+      toastClassName={'Toast'}
       position="bottom-right"
       autoClose={3000}
       hideProgressBar
@@ -14,7 +14,8 @@ export default function ToastWrapper() {
       pauseOnFocusLoss
       draggable
       pauseOnHover
-      theme="dark"
+      theme="colored"
+      
     //   transition={Bounce}
     />
   );

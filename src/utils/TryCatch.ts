@@ -4,6 +4,7 @@ type errorHandler = {
   defaultValue?: any;
 };
 
+
 export const asyncFunctionWrapper = (
   CustomFn: any,
   errorHandler: errorHandler,

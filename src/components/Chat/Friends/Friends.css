@@ -50,10 +50,9 @@
   object-fit: contain;
   display: flex;
   justify-content: center;
-  align-items:center;
+  align-items: center;
   background-color: rgb(198, 198, 198);
-  border:1px solid rgb(195, 195, 195)
-
+  border: 1px solid rgb(195, 195, 195);
 }
 
 .profile_picture > img {
@@ -62,7 +61,7 @@
 }
 
 #profile_icon {
-  font-size:1.4rem;
+  font-size: 1.4rem;
   aspect-ratio: 1/1;
 }
 
@@ -115,11 +114,11 @@
   justify-content: space-between;
 }
 
-#Last_message > p{
+/* #Last_message > p {
   white-space: nowrap;
-  overflow:hidden;
+  overflow: hidden;
   text-overflow: ellipsis;
-}
+} */
 
 .MessageCount {
   height: 1.1rem;
@@ -129,6 +128,12 @@
   background: var(--primary-gradient);
   border-radius: 50%;
   line-height: 1.1rem;
+}
+
+.lastMessageText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .Unseen {

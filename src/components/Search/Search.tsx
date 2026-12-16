@@ -29,6 +29,7 @@ export const Search = () => {
     );
 
     fetch();
+    
   }, [searchQuery]);
 
   return (

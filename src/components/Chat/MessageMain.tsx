@@ -1,14 +1,15 @@
-import { lazy, useLayoutEffect, useRef, useState } from "react";
+import { lazy, useCallback, useLayoutEffect, useRef, useState } from "react";
 
 import "./MessageMain.css";
 
 import useGroupMembers from "../../hooks/useGroupMembers";
 import useChatMessages from "../../hooks/useChatMessages";
 import useMessagesSeen from "../../hooks/useMessagesSeen";
-import { useAppSelector } from "../../redux/hooks";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import MessageHeader from "./ChatHeader/MessageHeader";
 import MessageForm from "./MessageForm/MessageForm";
 import { useMobileBackButton } from "../../hooks/usemobileBackButton";
+import { setSelectedUser } from "../../redux/Chat/ChatSlice";
 
 const Messages = lazy(() => import("./MessageSpace/Messages"));
 
@@ -26,17 +27,21 @@ export default function MessageSpace(props: MessageSpaceProps) {
   const MessageSpaceRef = useRef<HTMLDivElement | null>(null);
   const scrollPosRef = useRef<number | null>(null);
   const lastMessageRef = useRef(null);
+  const dispatch = useAppDispatch();
 
   const { isLoading, isError } = useChatMessages(
     MessageSpaceRef,
     scrollPosRef,
     setIsTop,
   );
+  
   useMessagesSeen(lastMessageRef);
-  useMobileBackButton(true, () => {
+  useMobileBackButton(true, useCallback(() => {
     const mobileChatSpace = document.querySelector(".Chat_Space");
+    const selectedUser = document.querySelector(".selectedUser");
+    selectedUser?.classList.remove("selectedUser");
     mobileChatSpace?.classList.remove("mobileChat");
-  });
+  },[]));
 
   const groupMembers = useGroupMembers();
 

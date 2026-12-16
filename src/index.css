@@ -9,6 +9,7 @@
   src: url(./assets/SF-Pro.OTF) format("woff2");
 }
 
+
 * {
   padding: 0;
   margin: 0;
@@ -16,6 +17,8 @@
   --primary-color: #ff6a0d;
   --primary-hover-color: #eb5d04;
   --secondary-color: #f9faf9;
+  --toastify-text-color-light: #0e0e0e;
+
 }
 
 body {
@@ -110,6 +113,10 @@ main {
 .cancelCall {
   background-color: rgb(255, 28, 28);
   border: 1px solid rgb(229, 9, 9);
+}
+
+.Toast{
+  border:1px solid rgb(180, 180, 180)
 }
 
 @media only screen and (max-width: 500px) {

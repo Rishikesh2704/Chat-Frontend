@@ -11,6 +11,8 @@ let fetchingRefresh: any = null;
 let refreshDelay = 3000;
 let refreshedAt = 0;
 
+const retryStatus = [401, 408, 'Network Error']
+const requestMethod = ['post', 'put']
 const MAX_RETRIES = 3;
 export async function getRefreshToken() {
   if (fetchingRefresh) return fetchingRefresh;
@@ -31,7 +33,7 @@ export async function getRefreshToken() {
 axiosInstance.interceptors.response.use(
   async (response) => response,
   async (error) => {
-    console.log("Request Error: ", error);
+    
     const originalRequest = error.config;
     originalRequest.retryCount = originalRequest.retryCount ?? 0;
 
@@ -40,7 +42,7 @@ axiosInstance.interceptors.response.use(
     }
 
     if (originalRequest.retryCount > 0) {
-      toast(`Error, Retrying request-Retried: ${originalRequest.retryCount}`, {
+      toast(`Retrying request - Retried: ${originalRequest.retryCount}`, {
         position: "bottom-right",
       });
     }
@@ -54,10 +56,13 @@ axiosInstance.interceptors.response.use(
     if (originalRequest.retryCount >= MAX_RETRIES) {
       return Promise.reject(error);
     }
-    originalRequest.retryCount += 1;
 
-    const delay = 1000 * 2 ** originalRequest.retryCount;
-    await new Promise((resolve) => setTimeout(resolve, delay));
+    if(retryStatus.includes(error.response?.status || error.message) || error.response?.status > 500 || !requestMethod.includes(originalRequest.method)){
+      originalRequest.retryCount += 1;
+      const delay = 1000 * 2 ** originalRequest.retryCount;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+    
     return axiosInstance(originalRequest);
   },
 );

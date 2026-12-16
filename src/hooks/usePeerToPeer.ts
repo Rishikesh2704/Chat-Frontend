@@ -60,11 +60,6 @@ export default function usePeerToPeer(roomId: any) {
   const switchCamera = useCallback(
     asyncFunctionWrapper(
       async () => {
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const videoCameras = devices.filter((c) => c.kind == "videoinput");
-        if (videoCameras.length < 2) {
-          return;
-        }
 
         const newMode = cameraMode === "user" ? "environment" : "user";
         const newVideo = await navigator.mediaDevices.getUserMedia({

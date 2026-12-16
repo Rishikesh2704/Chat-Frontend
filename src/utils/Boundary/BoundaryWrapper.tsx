@@ -17,7 +17,7 @@ function fallbackComponent({
       <pre className="FallBack_message">
         {error.message ? error.message : "Internal Server Error"}
       </pre>
-      <button className="FallBack_btn" onClick={() => resetErrorBoundary()}>
+      <button className="FallBack_btn" onClick={() => {resetErrorBoundary(); window.location.reload()}}>
         <FontAwesomeIcon icon={faRotateRight} />
         Try Again
       </button>
