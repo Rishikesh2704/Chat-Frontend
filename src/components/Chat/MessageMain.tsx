@@ -5,11 +5,10 @@ import "./MessageMain.css";
 import useGroupMembers from "../../hooks/useGroupMembers";
 import useChatMessages from "../../hooks/useChatMessages";
 import useMessagesSeen from "../../hooks/useMessagesSeen";
-import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import { useAppSelector } from "../../redux/hooks";
 import MessageHeader from "./ChatHeader/MessageHeader";
 import MessageForm from "./MessageForm/MessageForm";
 import { useMobileBackButton } from "../../hooks/usemobileBackButton";
-import { setSelectedUser } from "../../redux/Chat/ChatSlice";
 
 const Messages = lazy(() => import("./MessageSpace/Messages"));
 
@@ -27,7 +26,6 @@ export default function MessageSpace(props: MessageSpaceProps) {
   const MessageSpaceRef = useRef<HTMLDivElement | null>(null);
   const scrollPosRef = useRef<number | null>(null);
   const lastMessageRef = useRef(null);
-  const dispatch = useAppDispatch();
 
   const { isLoading, isError } = useChatMessages(
     MessageSpaceRef,
