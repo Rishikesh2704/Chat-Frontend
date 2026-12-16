@@ -38,7 +38,7 @@ export default function Login() {
         salt,
         iv,
       );
-      await storePrivateKey(decryptedPrivateKey);
+      storePrivateKey(decryptedPrivateKey);
       dispatch(setCurrentUser(user));
       navigate("/");
     } catch (err: any) {
