@@ -14,15 +14,13 @@ export const chatApi = createApi({
 
     getMessages: build.mutation<
       any,
-      { selectedUserId: string; skipMessages: number }
+      { selectedUserId: string; beforeMessageId: string | undefined }
     >({
-      query: ({ selectedUserId, skipMessages }) => ({
-        url: `/messages/${selectedUserId}/${skipMessages}`,
+      query: ({ selectedUserId, beforeMessageId, }) => ({
+        url: `/messages/${selectedUserId}?beforeId=${beforeMessageId}`,
         method: "GET",
       }),
-      transformResponse: (data: any) => {
-        return data.messages.toReversed();
-      },
+      
     }),
 
     sendMessage: build.mutation<any, { selectedUserId: string; data: any }>({

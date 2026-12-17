@@ -113,7 +113,7 @@ export default memo(function SentMessages(props: propsType) {
               </div>
             )}
             <div className="messageStyle ">
-              {messages.messageContent || messages.text}
+              {messages.messageContent || messages?.text}
               {!Array.isArray(messages.reactions) && messages.reactions && (
                 <p className="PrivateMessage_reaction">{messages.reactions}</p>
               )}

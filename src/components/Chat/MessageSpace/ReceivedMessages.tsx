@@ -122,7 +122,7 @@ export default memo(function ReceivedMessages(props: propsType) {
               className="option_buttton"
               aria-label="copy message"
               onClick={() =>
-                handleCopyMessage(messages.messageContent || messages.text)
+                handleCopyMessage(messages?.messageContent || messages?.text)
               }
             >
               Copy

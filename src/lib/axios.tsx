@@ -40,20 +40,10 @@ axiosInstance.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    if (originalRequest.retryCount > 0) {
-      toast(`Retrying request - Retried: ${originalRequest.retryCount}`, {
-        position: "bottom-right",
-      });
-    }
-
     if (error.response?.status === 401 && !originalRequest._retry) {
       originalRequest._retry = true;
       await getRefreshToken();
       return axiosInstance(originalRequest);
-    }
-
-    if (originalRequest.retryCount >= MAX_RETRIES) {
-      return Promise.reject(error);
     }
 
     if (
@@ -61,6 +51,16 @@ axiosInstance.interceptors.response.use(
         error.response?.status >= 500) &&
       !requestMethod.includes(originalRequest.method)
     ) {
+      if (originalRequest.retryCount > 0) {
+        toast(`Retrying request - Retried: ${originalRequest.retryCount}`, {
+          position: "bottom-right",
+        });
+      }
+      
+      if (originalRequest.retryCount >= MAX_RETRIES) {
+        return Promise.reject(error);
+      }
+
       originalRequest.retryCount += 1;
       const delay = 1000 * 2 ** originalRequest.retryCount;
       await new Promise((resolve) => setTimeout(resolve, delay));

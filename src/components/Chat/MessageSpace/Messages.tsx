@@ -21,10 +21,11 @@ type propsType = {
   groupMembers: Map<string, { username: string; profile: string }> | undefined;
   isLoading: boolean;
   isError: boolean;
+  scrollPosRef: React.RefObject<number | null>;
 };
 
 export default memo(function Messages(props: propsType) {
-  const { lastMessageRef, groupMembers, isLoading } = props;
+  const { lastMessageRef, groupMembers, isLoading, scrollPosRef } = props;
 
   const { socket } = useUser();
   const { currentUser } = useAppSelector((state) => state.auth);
@@ -69,6 +70,8 @@ export default memo(function Messages(props: propsType) {
           currentUser,
         }),
       );
+      const messageSpaceDiv = document.getElementsByClassName('Messages')[0];
+      if(messageSpaceDiv) scrollPosRef.current = messageSpaceDiv.scrollHeight - messageSpaceDiv.scrollTop ;
       dispatch(deleteMessage(message));
     },
     {

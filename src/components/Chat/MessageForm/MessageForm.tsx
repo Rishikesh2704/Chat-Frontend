@@ -30,6 +30,7 @@ import { asyncFunctionWrapper } from "../../../utils/TryCatch";
 type propsType = {
   message: string | undefined;
   setMessage: (message: any) => void;
+  scrollPosRef: React.RefObject<number | null>
 };
 
 type FileType = {
@@ -53,7 +54,7 @@ function getSelectedUserSocketId(onlineUsers: any[] | null, selectedUser: any) {
 }
 
 export default function MessageForm(props: propsType) {
-  const { message, setMessage } = props;
+  const { message, setMessage, scrollPosRef } = props;
   const { selectedUser, onlineUsers, allMessages } = useAppSelector(
     (state) => state.chat,
   );
@@ -224,6 +225,7 @@ export default function MessageForm(props: propsType) {
       dispatch(addNewMessage(newMessageObject));
 
       setMessage("");
+      scrollPosRef.current = 0;
       messageSpaceDiv.scrollTo({
         top: messageSpaceDiv.scrollHeight,
         behavior: "smooth",

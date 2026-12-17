@@ -291,12 +291,11 @@ export const decryptMessage = asyncFunctionWrapper(async (
       sharedSecret,
       messageBinaryArray,
     );
-
     let decodedMessage = new TextDecoder().decode(decryptedMessage);
     return decodedMessage;
 }, {
   message: "Error in decrypting message", 
-  defaultValue: null
+  defaultValue: null,
 });
 
 export const decryptFile = asyncFunctionWrapper(async (

@@ -63,7 +63,7 @@ export default function usePeerToPeer(roomId: any) {
 
         const newMode = cameraMode === "user" ? "environment" : "user";
         const newVideo = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: newMode } },
+          video: { facingMode: newMode  },
           audio: false,
         });
 
@@ -72,7 +72,7 @@ export default function usePeerToPeer(roomId: any) {
 
         if (peersRef.current) {
           const videoSender = peersRef.current
-            ?.getSenders()
+            .getSenders()
             .find((sender) => sender.track?.kind === "video");
           if (videoSender) {
             await videoSender.replaceTrack(newVideoTrack);

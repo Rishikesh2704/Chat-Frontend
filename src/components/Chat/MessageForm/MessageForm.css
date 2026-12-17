@@ -86,7 +86,7 @@
 }
 
 #sendMessage_button {
-  height: 75%;
+  height: 85%;
   width: 7.5%;
   color: rgb(6, 6, 6);
   transform: scale(1.1);
@@ -107,7 +107,7 @@
 }
 
 .SendMessageLoader {
-  width: 50%;
+  width: 40%;
   aspect-ratio: 1/1;
 }
 

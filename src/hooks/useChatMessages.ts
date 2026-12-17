@@ -10,12 +10,14 @@ import { asyncFunctionWrapper } from "../utils/TryCatch";
 export default function useChatMessages(
   MessageSpaceRef: React.RefObject<HTMLDivElement | null>,
   scrollPosRef: React.RefObject<number | null>,
-  setIsTop: React.Dispatch<React.SetStateAction<boolean>>,
 ) {
   const { selectedUser } = useAppSelector((state) => state.chat);
   const dispatch = useAppDispatch();
 
   const skipMessages = useRef(0);
+  // const currentPage = useRef<number>(1);
+  // const hasNextPage = useRef<boolean>(true);
+  const beforeMessageId = useRef<string | undefined>("");
   const loadingRef = useRef(false);
   const [getMessages, { isLoading, isError }] = useGetMessagesMutation();
 
@@ -23,11 +25,16 @@ export default function useChatMessages(
     if (!selectedUser) return;
     const fetch = asyncFunctionWrapper(
       async () => {
-        const data = await getMessages({
+        const res = await getMessages({
           selectedUserId: selectedUser._id,
-          skipMessages: skipMessages.current,
+          beforeMessageId: beforeMessageId.current,
+          // page: currentPage.current,
         }).unwrap();
         [];
+        // currentPage.current += 1;
+        // hasNextPage.current = res.hasNextPage;
+        beforeMessageId.current = res.nextCursor;
+        const data = res.messages.toReversed();
         const messages = await decryptAllMessagesAndFiles(data);
         dispatch(setAllMessages(messages));
       },
@@ -41,6 +48,9 @@ export default function useChatMessages(
     return () => {
       dispatch(setAllMessages([]));
       skipMessages.current = 0;
+      // currentPage.current = 1;
+      scrollPosRef.current = 0;
+      beforeMessageId.current = "";
     };
   }, [selectedUser]);
 
@@ -54,12 +64,21 @@ export default function useChatMessages(
 
     const MoreRecentMessages = asyncFunctionWrapper(
       async () => {
+        // if (!hasNextPage.current) return;
+        if (!beforeMessageId.current) return;
         loadingRef.current = true;
-        const data = await getMessages({
+        const res = await getMessages({
           selectedUserId: selectedUser._id,
-          skipMessages: skipMessages.current,
+          beforeMessageId: beforeMessageId.current,
+          // page: currentPage.current,
         }).unwrap();
+        // currentPage.current += 1;
+        // hasNextPage.current = res.hasNextPage;
+        beforeMessageId.current = res.nextCursor;
+
+        const data = res.messages.toReversed();
         const messages = await decryptAllMessagesAndFiles(data);
+
         dispatch(prependMessages(messages));
       },
       {
@@ -77,7 +96,6 @@ export default function useChatMessages(
         // allMessages.length > 15 &&
         !loadingRef.current
       ) {
-        setIsTop(true);
 
         scrollPosRef.current = messageSpaceDiv.scrollHeight;
         skipMessages.current += 15;
@@ -92,6 +110,9 @@ export default function useChatMessages(
       messageSpaceDiv.removeEventListener("scroll", windw);
       dispatch(setAllMessages([]));
       skipMessages.current = 0;
+      // currentPage.current = 1;
+      beforeMessageId.current = " ";
+      scrollPosRef.current = 0;
     };
   }, [selectedUser]);
 
@@ -105,14 +126,14 @@ export default function useChatMessages(
 
       let decryptedMessages = data.map(
         async (encryptedMessage: AllMessageType) => {
-          const decryptedMessage = await decryptMessage(
+          let decryptedMessage = await decryptMessage(
             encryptedMessage.messageContent,
             sharedSecret,
             encryptedMessage.iv,
           );
-          if (!decryptedMessage) {
+          if (!decryptedMessage || typeof decryptedMessage !== "string") {
             console.log("empty decrypted message");
-            return;
+            decryptedMessage = "";
           }
           const decryptedMessageObject = {
             ...encryptedMessage,

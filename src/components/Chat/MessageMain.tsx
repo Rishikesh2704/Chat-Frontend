@@ -21,25 +21,24 @@ export default function MessageSpace(props: MessageSpaceProps) {
   const { selectedUser, allMessages } = useAppSelector((state) => state.chat);
 
   const [message, setMessage] = useState<string | undefined>(undefined);
-  const [isTop, setIsTop] = useState<boolean>(false);
 
   const MessageSpaceRef = useRef<HTMLDivElement | null>(null);
-  const scrollPosRef = useRef<number | null>(null);
+  const scrollPosRef = useRef<number>(0);
   const lastMessageRef = useRef(null);
 
   const { isLoading, isError } = useChatMessages(
     MessageSpaceRef,
     scrollPosRef,
-    setIsTop,
   );
-  
+
   useMessagesSeen(lastMessageRef);
-  useMobileBackButton(true, useCallback(() => {
-    const mobileChatSpace = document.querySelector(".Chat_Space");
-    const selectedUser = document.querySelector(".selectedUser");
-    selectedUser?.classList.remove("selectedUser");
-    mobileChatSpace?.classList.remove("mobileChat");
-  },[]));
+  useMobileBackButton(
+    true,
+    useCallback(() => {
+      const mobileChatSpace = document.querySelector(".Chat_Space");
+      mobileChatSpace?.classList.remove("mobileChat");
+    }, []),
+  );
 
   const groupMembers = useGroupMembers();
 
@@ -47,16 +46,13 @@ export default function MessageSpace(props: MessageSpaceProps) {
     if (!selectedUser) return;
 
     const messageSpaceDiv = MessageSpaceRef.current;
-    if (messageSpaceDiv && allMessages.length === 15) {
-      messageSpaceDiv.scrollTop = messageSpaceDiv.scrollHeight;
-    }
-
-    if (messageSpaceDiv && isTop) {
+    
+    if (messageSpaceDiv) {
       messageSpaceDiv.scrollTo({
-        top: messageSpaceDiv.scrollHeight - (scrollPosRef.current as number),
+        top: messageSpaceDiv.scrollHeight - scrollPosRef.current,
       });
     }
-    setIsTop(false);
+
   }, [allMessages, selectedUser]);
 
   if (isError) {
@@ -73,6 +69,7 @@ export default function MessageSpace(props: MessageSpaceProps) {
             groupMembers={groupMembers}
             isLoading={isLoading}
             isError={isError}
+            scrollPosRef={scrollPosRef}
           />
 
           {isTyping.isTyping && (
@@ -96,7 +93,11 @@ export default function MessageSpace(props: MessageSpaceProps) {
         </div>
       </div>
 
-      <MessageForm message={message} setMessage={setMessage} />
+      <MessageForm
+        message={message}
+        scrollPosRef={scrollPosRef}
+        setMessage={setMessage}
+      />
     </>
   );
 }
