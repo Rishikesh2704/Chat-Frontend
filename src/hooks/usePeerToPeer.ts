@@ -60,15 +60,17 @@ export default function usePeerToPeer(roomId: any) {
   const switchCamera = useCallback(
     asyncFunctionWrapper(
       async () => {
-
         const newMode = cameraMode === "user" ? "environment" : "user";
         const newVideo = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: newMode  },
+          video: { facingMode: { exact: newMode } },
           audio: false,
         });
 
         const newVideoTrack = newVideo.getVideoTracks()[0];
         const oldVideoTrack = localStreamRef.current?.getVideoTracks()[0];
+        if (!newVideoTrack) {
+          throw new Error("No new video track available");
+        }
 
         if (peersRef.current) {
           const videoSender = peersRef.current
@@ -79,14 +81,12 @@ export default function usePeerToPeer(roomId: any) {
           }
         }
 
-        if (oldVideoTrack) {
-          oldVideoTrack.stop();
+        if (oldVideoTrack && localStreamRef.current) {
           localStreamRef.current?.removeTrack(oldVideoTrack);
+          oldVideoTrack.stop();
         }
 
-        if (newVideoTrack) {
-          localStreamRef.current?.addTrack(newVideoTrack);
-        }
+        localStreamRef.current?.addTrack(newVideoTrack);
 
         if (localVideoRef.current) {
           localVideoRef.current.srcObject = localStreamRef.current;
@@ -97,7 +97,7 @@ export default function usePeerToPeer(roomId: any) {
         message: "Error while switching camera",
       },
     ),
-    [cameraMode, videoCallModal.isVideo],
+    [cameraMode],
   );
 
   useEffect(() => {

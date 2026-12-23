@@ -95,7 +95,7 @@ export default function Account() {
   );
 
   return (
-    <main className="Account">
+    <>
       <div
         className="Close_Details"
         aria-label="close details"
@@ -225,6 +225,6 @@ export default function Account() {
           </div>
         </div>
       )}
-    </main>
+    </>
   );
 }

@@ -14,9 +14,9 @@ function fallbackComponent({
   return (
     <div className="FallBack">
       <FontAwesomeIcon id="FallBack_icon" icon={faFaceSadCry} />
-      <pre className="FallBack_message">
+      <div className="FallBack_message">
         {error.message ? error.message : "Internal Server Error"}
-      </pre>
+      </div>
       <button className="FallBack_btn" onClick={() => {resetErrorBoundary()}}>
         <FontAwesomeIcon icon={faRotateRight} />
         Try Again

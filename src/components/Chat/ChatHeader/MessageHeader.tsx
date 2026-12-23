@@ -64,12 +64,13 @@ export default function MessageHeader() {
     optionsRef.current = e.target;
     setShowOptions((prev) => !prev);
   };
-  
+
   const handleMobileBackBtn = () => {
     const chatSpace = document.querySelector(".Chat_Space");
+    const selectedUser = document.querySelector(".selectedUser");
+    selectedUser?.classList.remove("selectedUser");
     chatSpace?.classList.remove("mobileChat");
     dispatch(setSelectedUser(null));
-    console.log("Clicked Back Button");
   };
 
   const handleVideoModal = asyncFunctionWrapper(

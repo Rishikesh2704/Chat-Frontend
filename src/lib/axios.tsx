@@ -77,9 +77,9 @@ export const axiosBaseQuery =
     data?: AxiosRequestConfig["data"];
     params?: AxiosRequestConfig["params"];
   }> =>
-  async ({ url, method, data, params }) => {
+  async ({ url, method, data, params }, api) => {
     try {
-      const result = await axiosInstance({ url, method, data, params });
+      const result = await axiosInstance({ url, method, data, params, signal:api.signal });
       return {
         data: result?.data,
       };

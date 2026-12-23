@@ -7,7 +7,7 @@ import { User } from "./lib/context.tsx";
 import { store } from "./redux/store.ts";
 import { Provider } from "react-redux";
 import ToastWrapper from "./lib/ToastWrapper.tsx";
-import BoundaryWrapper from "./utils/Boundary/BoundaryWrapper.tsx";
+import BoundaryWrapper from "./lib/Boundary/BoundaryWrapper.tsx";
 
 window.addEventListener("error", (e) => {
   console.error("Uncaught global error: ", e.error || e.message);

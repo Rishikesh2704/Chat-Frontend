@@ -2,6 +2,7 @@ import { createBrowserRouter, RouterProvider } from "react-router";
 
 import ProtectedRoute from "./lib/protectedRoute.tsx";
 import { lazy } from "react";
+import BoundaryWrapper from "./lib/Boundary/BoundaryWrapper.tsx";
 
 const Home = lazy(() => import("./components/Home/Home.tsx"));
 const Login = lazy(() => import("./components/Auth/Login.tsx"));
@@ -20,29 +21,31 @@ function App() {
         },
         {
           path: "/account",
-          element: <Account />,
+          element: (
+            <BoundaryWrapper  resetFunction={() => window.location.reload()}>
+              <Account />
+            </BoundaryWrapper>
+          ),
         },
       ],
     },
     {
       path: "/authentication/signUp",
       element: (
-        <>
-          <SignUp />{" "}
-        </>
+        <BoundaryWrapper resetFunction={() => window.location.reload()}>
+          <SignUp />
+        </BoundaryWrapper>
       ),
     },
     {
       path: "/authentication/login",
       element: (
-        <>
-          {" "}
-          <Login />{" "}
-        </>
+        <BoundaryWrapper resetFunction={() => window.location.reload()}>
+          <Login />
+        </BoundaryWrapper>
       ),
     },
   ]);
-
 
   return (
     <main>

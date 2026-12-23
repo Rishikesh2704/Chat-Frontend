@@ -4,19 +4,33 @@ export const useMobileBackButton = (isOpen: boolean, onClose: () => void) => {
   const isBackPressed = useRef<boolean>(false);
   useEffect(() => {
     if (!isOpen) return;
+    let isMobile = false;
+    const mediaMatch = window.matchMedia("(max-width: 500px)");
 
-    window.history.pushState({ modal: true }, "");
-    isBackPressed.current = false;
+    const handleOnScreenChange = (e: MediaQueryListEvent) => {
+      isMobile = e.matches;
+    };
+
     const handlePopState = () => {
       isBackPressed.current = true;
       onClose();
     };
 
-    window.addEventListener("popstate", handlePopState);
+    if (isMobile) {
+      window.history.pushState({ modal: true }, "");
+      isBackPressed.current = false;
+
+      window.addEventListener("popstate", handlePopState);
+    }
+
+    mediaMatch.addEventListener("change", handleOnScreenChange);
 
     return () => {
       window.removeEventListener("popstate", handlePopState);
-      if (!isBackPressed.current) {
+      mediaMatch.removeEventListener("change", handleOnScreenChange);
+
+      if (!isBackPressed.current && isMobile) {
+        console.log("Fahhh");
         window.history.back();
       }
     };

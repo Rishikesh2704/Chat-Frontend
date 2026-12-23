@@ -13,7 +13,7 @@ import MessageMain from "../Chat/MessageMain.js";
 import Account from "../Account/Account.js";
 import { Search } from "../Search/Search.js";
 
-import BoundaryWrapper from "../../utils/Boundary/BoundaryWrapper.js";
+import BoundaryWrapper from "../../lib/Boundary/BoundaryWrapper.js";
 import useChatSocket from "../../hooks/useChatSocket.js";
 import VideoCallModal from "../Chat/VideoCall/VideoCall.js";
 import { ChatNavbar } from "../Chat/ChatNavbar/ChatNavbar.js";
@@ -32,7 +32,7 @@ export default function Home() {
   const [isTyping, setIsTyping] = useState<any>({ id: "", isTyping: false });
 
   const { isError, isLoading, refetch } = useChatUsers();
- 
+
   useChatSocket(setIsTyping);
 
   const handleCreateGroup = () => {
@@ -83,7 +83,11 @@ export default function Home() {
       </section>
       {showDetails.state && (
         <aside className="Account_Details">
-          <Account />
+          <main className="Account">
+            <BoundaryWrapper>
+              <Account />
+            </BoundaryWrapper>
+          </main>
         </aside>
       )}
     </div>

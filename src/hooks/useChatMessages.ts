@@ -15,11 +15,9 @@ export default function useChatMessages(
   const dispatch = useAppDispatch();
 
   const skipMessages = useRef(0);
-  // const currentPage = useRef<number>(1);
-  // const hasNextPage = useRef<boolean>(true);
   const beforeMessageId = useRef<string | undefined>("");
   const loadingRef = useRef(false);
-  const [getMessages, { isLoading, isError }] = useGetMessagesMutation();
+  const [getMessages, { isLoading, isError,  }] = useGetMessagesMutation();
 
   useEffect(() => {
     if (!selectedUser) return;
@@ -28,11 +26,8 @@ export default function useChatMessages(
         const res = await getMessages({
           selectedUserId: selectedUser._id,
           beforeMessageId: beforeMessageId.current,
-          // page: currentPage.current,
         }).unwrap();
-        [];
-        // currentPage.current += 1;
-        // hasNextPage.current = res.hasNextPage;
+      
         beforeMessageId.current = res.nextCursor;
         const data = res.messages.toReversed();
         const messages = await decryptAllMessagesAndFiles(data);
@@ -48,7 +43,6 @@ export default function useChatMessages(
     return () => {
       dispatch(setAllMessages([]));
       skipMessages.current = 0;
-      // currentPage.current = 1;
       scrollPosRef.current = 0;
       beforeMessageId.current = "";
     };
@@ -64,16 +58,12 @@ export default function useChatMessages(
 
     const MoreRecentMessages = asyncFunctionWrapper(
       async () => {
-        // if (!hasNextPage.current) return;
         if (!beforeMessageId.current) return;
         loadingRef.current = true;
         const res = await getMessages({
           selectedUserId: selectedUser._id,
           beforeMessageId: beforeMessageId.current,
-          // page: currentPage.current,
         }).unwrap();
-        // currentPage.current += 1;
-        // hasNextPage.current = res.hasNextPage;
         beforeMessageId.current = res.nextCursor;
 
         const data = res.messages.toReversed();
@@ -93,10 +83,8 @@ export default function useChatMessages(
       if (
         Math.floor(messageSpaceDiv.scrollTop) >= 1 &&
         Math.floor(messageSpaceDiv.scrollTop) <= 5 &&
-        // allMessages.length > 15 &&
         !loadingRef.current
       ) {
-
         scrollPosRef.current = messageSpaceDiv.scrollHeight;
         skipMessages.current += 15;
 
@@ -110,7 +98,6 @@ export default function useChatMessages(
       messageSpaceDiv.removeEventListener("scroll", windw);
       dispatch(setAllMessages([]));
       skipMessages.current = 0;
-      // currentPage.current = 1;
       beforeMessageId.current = " ";
       scrollPosRef.current = 0;
     };
